@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "name": "ziran/app",
+  "description": "Generic Tao app module for portable ZX applications.",
+  "entries": {
+    "installed": {
+      "source": "installed.ts",
+      "kind": "library"
+    },
+    "protocol": {
+      "source": "protocol.ts",
+      "kind": "library"
+    }
+  }
+}
