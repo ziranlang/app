@@ -29,6 +29,7 @@ The shared registry root is `ZIRAN_APPS_ROOT`, otherwise
     <root>/<id>/current                  symlink to revisions/<sequence>
     <root>/<id>/revisions/<seq>/artifact.zx
     <root>/<id>/revisions/<seq>/install.json
+    <root>/<id>/revisions/<seq>/service    optional Linux executable
 
 `install.json` carries `id`, `api`, `sequence`, `artifact` and `sha256`. The
 deployment script `tools/install-app` builds the application image, validates
@@ -36,7 +37,7 @@ it against the manifest and the service export convention, and replaces the
 installation atomically:
 
 - The manifest `[app]` table carries the stable `id`, service `source`, offered
-  `api` and monotonic `sequence`. IDs begin with a lowercase ASCII letter and
+  `api`, monotonic `sequence` and optional Linux `service` executable. IDs begin with a lowercase ASCII letter and
   contain up to 63 lowercase ASCII letters, digits or hyphens.
 - The image must export `CamelCase(id) + "Service"` from its root module
   (`dew` exports `DewService`). The export takes one string request and
@@ -48,22 +49,60 @@ installation atomically:
 - An artifact whose bytes stop matching the recorded digest is reported
   unavailable instead of executed.
 
-At call time the runtime re-reads the current pointer, verifies the digest,
-loads the artifact into an isolated interpreted runtime and invokes the
-export. The installed application sees no UI, data or network host of the
-calling process and cannot resolve further installed applications. Missing or
-broken installations return undefined; failures are printed once per call to
-stderr.
+At call time the Linux runtime re-reads the current pointer and verifies the
+digest of the selected provider. Portable providers run in an isolated
+interpreter without the UI, data or network host of the calling process.
+An installed executable runs with the consumer's operating-system user
+permissions in a separate process. Install executable providers you trust
+under the same account. Missing or broken installations return undefined.
 
 ## Platform limits
 
-- Native desktop: full support, including ahead-of-time compiled consumers,
-  which interpret only the portable installed artifact.
-- Android: application sandboxes share no writable registry and no shared
-  resolver is wired there yet, so installed applications are unsupported on
-  Android pending a shared-registry implementation. There is no bundled copy
-  substitute: the service is simply unavailable.
-- Browser: there is no shared filesystem and no process boundary to resolve
-  across, so installed applications are unsupported in the browser pending an
-  implementation with a real shared store. There is no bundled copy
-  substitute: `service()` keeps the page's own providers only.
+- Linux desktop: both portable and executable providers, including calls from ahead-of-time compiled consumers.
+- Android: supported through IPC; see the Android contract below.
+- Browser: `tools/apps` resolves the installed ZX provider through the shared
+  store of a secure origin. Cache Storage holds the immutable artifact and
+  current pointer, Web Locks serialize revision changes, and BroadcastChannel
+  refreshes open consumer pages. Different origins have independent stores.
+
+## Android contract
+
+Android sandboxes share no writable registry, so the shared installation is
+the installed application itself. The owning application exposes its service
+capability as one exported `ContentProvider` per stable application ID:
+
+- Provider authority `org.ziranlang.installedapp.<id>` (for Dew:
+  `org.ziranlang.installedapp.dew`). Android rejects a second installation of
+  the same authority, so one installed application per stable ID is enforced
+  by the operating system.
+- Provider meta-data `org.ziranlang.installed-api`: the integer API version
+  the capability serves.
+- Consumer call: method `org.ziranlang.installedapp.request`, argument is the
+  request string, extras carry `id` and `api`. The reply Bundle carries the
+  reply string in the `reply` key.
+
+The consumer side lives in `modules/app/apps` (`service.json` for the
+reserved `apps` service name, `native.c`, `java/InstalledApps.java`). It
+resolves the named installed application through the package manager at
+every call, compares the declared API with the requested contract version,
+and confirms the exact provider component declares the same authority.
+An identity probe and the request use the same acquired binder. A missing
+capability, a mismatched identity or API, or any IPC failure reports
+unavailable. Consumer Android builds link the client by
+putting this module (or any directory holding `apps/service.json`) on
+`ZIRAN_SERVICE_PATH`; without it nothing links and the service stays
+unavailable. Resolving arbitrary stable IDs at call time requires
+`android.permission.QUERY_ALL_PACKAGES` on Android 11 and newer, so the
+descriptor declares it and only consumers that link the client carry it.
+Store-distributed consumers may instead list every used authority under
+`<queries>` in their own manifest.
+
+`tests/android/run.sh` builds two consumers with the client and a control
+build without it, and checks that the client, its visibility permission and
+the native reference are linked only in the service-path builds. The
+on-device leg installs `android/build/consumer-a.apk` and
+`android/build/consumer-b.apk` on the coordinated device, launches each and
+reads the rendered calls back: without the shared application every line
+reads `unavailable`; with it installed the same lines report the shared
+application's replies. Actual device installs are coordinated with the
+implementation coordinator.

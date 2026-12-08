@@ -11,5 +11,9 @@
       "source": "protocol.ts",
       "kind": "library"
     }
-  }
+  },
+  "hosts": {
+    "service": "apps/service.json"
+  },
+  "assets": ["audit/README.md", "audit/report.json"]
 }

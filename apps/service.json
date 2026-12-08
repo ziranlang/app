@@ -1,0 +1,8 @@
+{
+  "prepare": "zx_installed_apps_prepare",
+  "android": {
+    "sources": ["native.c"],
+    "java": ["java/InstalledApps.java"],
+    "permissions": ["android.permission.QUERY_ALL_PACKAGES"]
+  }
+}
