@@ -88,10 +88,8 @@ every call, compares the declared API with the requested contract version,
 and confirms the exact provider component declares the same authority.
 An identity probe and the request use the same acquired binder. A missing
 capability, a mismatched identity or API, or any IPC failure reports
-unavailable. Consumer Android builds link the client by
-putting this module (or any directory holding `apps/service.json`) on
-`ZIRAN_SERVICE_PATH`; without it nothing links and the service stays
-unavailable. Resolving arbitrary stable IDs at call time requires
+unavailable. The Android compiler links this client for consumer images that
+declare the reserved `apps` service. Resolving arbitrary stable IDs at call time requires
 `android.permission.QUERY_ALL_PACKAGES` on Android 11 and newer, so the
 descriptor declares it and only consumers that link the client carry it.
 Store-distributed consumers may instead list every used authority under
@@ -99,10 +97,18 @@ Store-distributed consumers may instead list every used authority under
 
 `tests/android/run.sh` builds two consumers with the client and a control
 build without it, and checks that the client, its visibility permission and
-the native reference are linked only in the service-path builds. The
+the native reference are linked only in the consumer builds. The
 on-device leg installs `android/build/consumer-a.apk` and
 `android/build/consumer-b.apk` on the coordinated device, launches each and
 reads the rendered calls back: without the shared application every line
 reads `unavailable`; with it installed the same lines report the shared
-application's replies. Actual device installs are coordinated with the
-implementation coordinator.
+application's replies.
+
+## Browser
+
+A browser consumer automatically links the reserved `apps` binding. Its
+registry stores revisions and a current revision pointer in the origin's Cache
+Storage. Same-origin documents share installs and receive updates over a
+BroadcastChannel. A provider that needs browser host APIs can publish one
+trusted same-origin module with an independently verified digest. The install
+format and example are documented in Tao's `tools/apps/README.md`.
