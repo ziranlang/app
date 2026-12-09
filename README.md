@@ -103,7 +103,10 @@ every call, compares the declared API with the requested contract version,
 and confirms the exact provider component declares the same authority.
 An identity probe and the request use the same acquired binder. A missing
 capability, a mismatched identity or API, or any IPC failure reports
-unavailable. The Android compiler links this client for consumer images that
+unavailable. The registry client can discover and call providers using the
+application context. A foreground open also requires a focused Activity in
+the calling app and an accepted response from the provider. The Android
+compiler links this client for consumer images that
 declare the reserved `apps` service. Resolving arbitrary stable IDs at call time requires
 `android.permission.QUERY_ALL_PACKAGES` on Android 11 and newer, so the
 descriptor declares it and only consumers that link the client carry it.

@@ -17,7 +17,8 @@ static ZxValue call(ZxRuntime *r, void *state, ZxValue request) {
 }
 
 void zx_installed_apps_prepare(ZxRuntime *r, void *platform) {
-  zx_register_service(r, "apps", call,
-                      zx_java_service(platform, "com/ziran/modules/InstalledApps"),
-                      zx_java_dispose);
+  zx_register_service(
+      r, "apps", call,
+      zx_java_window_service(platform, "com/ziran/modules/InstalledApps"),
+      zx_java_dispose);
 }

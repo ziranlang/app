@@ -62,3 +62,11 @@ receipts synchronously. Browser callers poll a single invocation, which avoids
 resending a mutation when its reply is delayed. A missing receipt leaves the
 outcome unknown to the consumer. These checks still assume a trusted local
 registry owner and trusted same-origin web content.
+
+The Android lifecycle follow-up reviewed `apps/native.c` and
+`apps/java/InstalledApps.java` against `1cf12aee`. Discovery and IPC now use
+the application context. A foreground open requires an attached, focused
+Activity and the pinned provider's positive response. Package metadata,
+binder pinning, the identity probe and request limits are checked on the
+same paths. The provider remains responsible for caller and account scope
+authorization.

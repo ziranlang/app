@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -47,11 +48,11 @@ public final class InstalledApps {
         Pattern.compile("[a-z][a-z0-9.-]{0,126}");
 
     private final Context context;
-    private final Activity activity;
+    private final AtomicReference<Activity> window;
 
-    public InstalledApps(Activity activity) {
-        this.activity = activity;
-        context = activity.getApplicationContext();
+    public InstalledApps(Context context, AtomicReference<Activity> window) {
+        this.context = context;
+        this.window = window;
     }
 
     public String call(String request) {
@@ -192,7 +193,8 @@ public final class InstalledApps {
             }
             boolean showActivity =
                 foreground && pinned.metaData.getBoolean(UI_META_DATA);
-            if (showActivity && !activity.hasWindowFocus()) {
+            Activity activity = window.get();
+            if (showActivity && (activity == null || !activity.hasWindowFocus())) {
                 return null;
             }
             String result = reply(client.call(METHOD, body, extras), MESSAGE_LIMIT);
