@@ -9,7 +9,7 @@
     "file": "bundle.tar",
     "sha256": "9e548480a72b200240a89d2b8daad3c7f5bcc7a12de6a8dbd4cfd07b8edd3c34"
   },
-  "commit": "e19adfef5e2f74e494a203eb400fc86b28553d99",
+  "commit": "fa0583614951e517bb2e02a95378ce826e584337",
   "dependencies": {},
   "dirty": false,
   "entries": {
@@ -22,23 +22,23 @@
             "exports": [
               {
                 "name": "installedApi",
-                "type": "(arg0: string | void, arg1: string) => { \"api\": number; \"id\": string; } | void"
+                "type": "(arg0: string | undefined, arg1: string) => { \"api\": number; \"id\": string; } | undefined"
               },
               {
                 "name": "invokeInstalledContract",
-                "type": "(arg0: { \"api\": number; \"id\": string; }, arg1: string, arg2: number, arg3: string, arg4?: boolean | void) => { \"poll\": () => { \"reply\"?: string; \"state\": \"pending\" | \"done\" | \"unavailable\"; }; }"
+                "type": "(arg0: { \"api\": number; \"id\": string; }, arg1: string, arg2: number, arg3: string, arg4?: boolean | undefined) => { \"poll\": () => { \"reply\"?: string; \"state\": \"pending\" | \"done\" | \"unavailable\"; }; }"
               },
               {
                 "name": "requestInstalledContract",
-                "type": "(arg0: { \"api\": number; \"id\": string; }, arg1: string, arg2: number, arg3: string, arg4?: boolean | void) => string | void"
+                "type": "(arg0: { \"api\": number; \"id\": string; }, arg1: string, arg2: number, arg3: string, arg4?: boolean | undefined) => string | undefined"
               },
               {
                 "name": "requestInstalledApp",
-                "type": "(arg0: string, arg1: number, arg2: string) => string | void"
+                "type": "(arg0: string, arg1: number, arg2: string) => string | undefined"
               },
               {
                 "name": "listInstalledApps",
-                "type": "(arg0: string, arg1: number) => Array<{ \"api\": number; \"id\": string; }> | void"
+                "type": "(arg0: string, arg1: number) => Array<{ \"api\": number; \"id\": string; }> | undefined"
               }
             ],
             "id": "installed.ts"
@@ -51,9 +51,9 @@
       },
       "file": "installed.zx",
       "interface": "installed.zx.d.ts",
-      "interface_sha256": "769ac8203f70dc015dc96d4674b7e28d173742324535ee0a5107592f6ddad4dd",
+      "interface_sha256": "56e3065e75f08926cc9b25dd736bf554ec56f839fa52b9ff6ce7f24be40b8107",
       "kind": "library",
-      "sha256": "cc6e51e7d114ee81c29bb5045b63864e16856c844c15544271b03baa5536e423",
+      "sha256": "aa91eb556b5339f9b0031c727dbd93b6d57493bdf670ad03e28bace1340144bb",
       "source": "installed.ts"
     },
     "protocol": {
@@ -65,7 +65,7 @@
             "exports": [
               {
                 "name": "dispatch",
-                "type": "(arg0: { \"command\": (arg0: string) => string; \"back\": () => boolean; \"save\": () => boolean; \"frame\": () => string | void; \"locale\"?: (arg0: string) => void; \"identity\": { \"icon\": string; \"name\": string; \"id\": string; }; }, arg1: { \"command\"?: string; \"language\"?: string; \"mode\": number; }) => { \"minimumApi\"?: number; \"identity\"?: { \"icon\": string; \"name\": string; \"id\": string; }; \"reply\"?: string; \"code\": number; }"
+                "type": "(arg0: { \"command\": (arg0: string) => string; \"back\": () => boolean; \"save\": () => boolean; \"frame\": () => string | undefined; \"locale\"?: (arg0: string) => void; \"identity\": { \"icon\": string; \"name\": string; \"id\": string; }; }, arg1: { \"command\"?: string; \"language\"?: string; \"mode\": number; }) => { \"minimumApi\"?: number; \"identity\"?: { \"icon\": string; \"name\": string; \"id\": string; }; \"reply\"?: string; \"code\": number; }"
               },
               {
                 "name": "modes",
@@ -88,9 +88,9 @@
       },
       "file": "protocol.zx",
       "interface": "protocol.zx.d.ts",
-      "interface_sha256": "5836d1e3befb56f507ca0972250f9c87c0f7b09a66ab47869403d09cdd5b461f",
+      "interface_sha256": "4998d113cdd46b754ad51190b0e54fa9321e42dcf003b51442974557b38b0ec9",
       "kind": "library",
-      "sha256": "7789f5e72bd08ee0695a93b42c3b80b86a9d2613c4c76377bcb0402d95da1dd4",
+      "sha256": "865a4671d0cb02175b40940eb66693ecad9b83472ca6ded25d195b82863c290d",
       "source": "protocol.ts"
     }
   },
@@ -105,8 +105,8 @@
   },
   "name": "ziran/app",
   "toolchain": {
-    "commit": "39b6b8b54309910287eb9a9ae21ae36cfbe7ecb0",
-    "compiler_sha256": "8807df313b44eb0c10745836a459ab4c3150498c7eb6cc76f0befff30ca21866",
+    "commit": "62c1729ab6dea8c62a016c5e832598587e6605b0",
+    "compiler_sha256": "c76d86d2ce6106757d34e4fcce530e9e6c609cd65d0e76f847e9b61453833516",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
