@@ -1,22 +1,22 @@
 {
   "assets": {
     "files": {
-      "audit/README.md": "8fa80f8597258f832eba33647fe1cc425b4417541091c14c506a669610cb8d67",
-      "audit/report.json": "db9a087aacd1e423255d3157d69d5483e596641a9c9c9d8e4b483b3394e066df"
+      "audit/README.md": "32009a43071bfa53783f4d06ca80e72d6be56eecf14da62562f8afa2e8ea3fa5",
+      "audit/report.json": "1d8f9772939b8aa8b72339271462c0d0a517f40e118f88052e0e57dc6f00d037"
     }
   },
   "bundle": {
     "file": "bundle.tar",
-    "sha256": "c63d9971958430dce283cab9b4025e6c6e57adc4e114df49c1ca88a5de4c3071"
+    "sha256": "172d0ff5cf57461704d8632b1680009616ae74fd38930eba6b73cc02f2f0b415"
   },
-  "commit": "aeee61dd0cb56b1b7256b35457d453fd7d3bcc93",
+  "commit": "1cf12aee43be3fb24fb7d19e5aabb249c9f92687",
   "dependencies": {},
   "dirty": false,
   "entries": {
     "installed": {
       "api": {
         "entry": -1,
-        "functions": 3,
+        "functions": 9,
         "modules": [
           {
             "exports": [
@@ -25,8 +25,20 @@
                 "type": "(arg0: string | void, arg1: string) => { \"api\": number; \"id\": string; } | void"
               },
               {
+                "name": "invokeInstalledContract",
+                "type": "(arg0: { \"api\": number; \"id\": string; }, arg1: string, arg2: number, arg3: string, arg4?: boolean | void) => { \"poll\": () => { \"reply\"?: string; \"state\": \"pending\" | \"done\" | \"unavailable\"; }; }"
+              },
+              {
+                "name": "requestInstalledContract",
+                "type": "(arg0: { \"api\": number; \"id\": string; }, arg1: string, arg2: number, arg3: string, arg4?: boolean | void) => string | void"
+              },
+              {
                 "name": "requestInstalledApp",
                 "type": "(arg0: string, arg1: number, arg2: string) => string | void"
+              },
+              {
+                "name": "listInstalledApps",
+                "type": "(arg0: string, arg1: number) => Array<{ \"api\": number; \"id\": string; }> | void"
               }
             ],
             "id": "installed.ts"
@@ -39,9 +51,9 @@
       },
       "file": "installed.zx",
       "interface": "installed.zx.d.ts",
-      "interface_sha256": "63368e8c220edd28967c1ed4056ba7f2bbda5ccd377740128236a99c7f3c2170",
+      "interface_sha256": "60d67f3d3ec10dd82b90a8461015dcb431f4283c0113ed79f84bfa9c7edcca48",
       "kind": "library",
-      "sha256": "2c285e549d7675d631fbad09ffdd75bf54fd8eff1413edd7ea6caf3530634b3e",
+      "sha256": "cc6e51e7d114ee81c29bb5045b63864e16856c844c15544271b03baa5536e423",
       "source": "installed.ts"
     },
     "protocol": {
@@ -85,7 +97,7 @@
   "format": 1,
   "hosts": {
     "files": {
-      "apps/java/InstalledApps.java": "5f4da22075421c711e410f8313bf355bc921b228248149b8493ff10d42a8283c",
+      "apps/java/InstalledApps.java": "da34874d4459b6edba11ea99d223255c60ce071e33370b26e05faae4489e882c",
       "apps/native.c": "50bce574783238ad6901bee79eb8360f6dcd42897a76f5eaed5578ee50e33068",
       "apps/service.json": "802e7e3198aae89cd4983889f9063ce0148715cced0510283deeb4a4d0f3dd1b"
     },
@@ -93,8 +105,8 @@
   },
   "name": "ziran/app",
   "toolchain": {
-    "commit": "729d38c37d32d2508a46aa01551d04629ce0c31f",
-    "compiler_sha256": "9e5a987985393a644c3b7581817c11b4aa3708e283c6c0fe6d95170ae169230a",
+    "commit": "e2ac4934645fd3dd80db5238dec520d89181b27e",
+    "compiler_sha256": "cc43fbca10867df1a7fa9d298ee6bf07bfd5c7f4f2bd2864c9cab2620d6a3042",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
