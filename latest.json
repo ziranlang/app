@@ -1,15 +1,15 @@
 {
   "assets": {
     "files": {
-      "audit/README.md": "32009a43071bfa53783f4d06ca80e72d6be56eecf14da62562f8afa2e8ea3fa5",
-      "audit/report.json": "1d8f9772939b8aa8b72339271462c0d0a517f40e118f88052e0e57dc6f00d037"
+      "audit/README.md": "57552a4245d9b968de219600e9413dc2417a35e942d6df67f6538bce4a0bd9d8",
+      "audit/report.json": "df4054bcf4f2317e3bdb7e049ba45609e28fd82e324eccaad4ecaa30b63b0fd9"
     }
   },
   "bundle": {
     "file": "bundle.tar",
-    "sha256": "172d0ff5cf57461704d8632b1680009616ae74fd38930eba6b73cc02f2f0b415"
+    "sha256": "9e548480a72b200240a89d2b8daad3c7f5bcc7a12de6a8dbd4cfd07b8edd3c34"
   },
-  "commit": "1cf12aee43be3fb24fb7d19e5aabb249c9f92687",
+  "commit": "24b3e11e9e956a6be96340bb22cd4102c8bad194",
   "dependencies": {},
   "dirty": false,
   "entries": {
@@ -97,16 +97,16 @@
   "format": 1,
   "hosts": {
     "files": {
-      "apps/java/InstalledApps.java": "da34874d4459b6edba11ea99d223255c60ce071e33370b26e05faae4489e882c",
-      "apps/native.c": "50bce574783238ad6901bee79eb8360f6dcd42897a76f5eaed5578ee50e33068",
+      "apps/java/InstalledApps.java": "046925dc871d43ecaed441ff0bec9c3b0966494cfb8010dd0d570d7247f73c0e",
+      "apps/native.c": "be3a11d8c9ed88f6745c1dd0a5791ab55b8d0b67f25fba9eb9a1ca1df96a72d0",
       "apps/service.json": "802e7e3198aae89cd4983889f9063ce0148715cced0510283deeb4a4d0f3dd1b"
     },
     "service": "apps/service.json"
   },
   "name": "ziran/app",
   "toolchain": {
-    "commit": "e2ac4934645fd3dd80db5238dec520d89181b27e",
-    "compiler_sha256": "cc43fbca10867df1a7fa9d298ee6bf07bfd5c7f4f2bd2864c9cab2620d6a3042",
+    "commit": "aef9041f9353835634a36c42168190ecd056345e",
+    "compiler_sha256": "cd222ddd855a3896efdc15aa8d1d76907661c46e3d86afd320bd7aacc804ba44",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
