@@ -3,15 +3,15 @@
   "module": "app",
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
-  "reviewed_at": "2026-12-08",
-  "source_commit": "ca2db2f9684fcc453c3fa82eda75f60cc61f5d3b",
+  "reviewed_at": "2026-12-09",
+  "source_commit": "aeee61dd0cb56b1b7256b35457d453fd7d3bcc93",
   "source_files": {
-    "installed.ts": "ff73091b65a6a5ce67ab1da28bae16e0c6f6261b7a03a47df44887f2656932ce",
+    "installed.ts": "65eadc5e450fc7d469c681baa94d262a973c676975c3b54214b14c990cad13dd",
     "protocol.ts": "aaecbae19da51c0ec7b8dcd0536457bffa5b195c7b5708b8b29d9ee30fdad36c",
     "zx-package.json": "d0a20758651916a173422fb6f3f4511f1cf6f83af4acd8541445920bedf62436",
     "apps/service.json": "802e7e3198aae89cd4983889f9063ce0148715cced0510283deeb4a4d0f3dd1b",
     "apps/native.c": "50bce574783238ad6901bee79eb8360f6dcd42897a76f5eaed5578ee50e33068",
-    "apps/java/InstalledApps.java": "5f4da22075421c711e410f8313bf355bc921b228248149b8493ff10d42a8283c"
+    "apps/java/InstalledApps.java": "da34874d4459b6edba11ea99d223255c60ce071e33370b26e05faae4489e882c"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -57,6 +57,27 @@
       ],
       "evidence": "The Tao Linux and browser runtimes invoke portable ZX code synchronously inside the consumer process with service bindings unprovided, but without a portable interpreter instruction or heap limit.",
       "recommendation": "Treat all installed code as trusted and evaluate resource limits independently of capability isolation."
+    },
+    {
+      "id": "APP-5",
+      "severity": "medium",
+      "status": "fixed",
+      "title": "A cached discovery result cannot authorize requests after provider replacement",
+      "files": [
+        "installed.ts",
+        "apps/java/InstalledApps.java"
+      ],
+      "evidence": "The request names one contract and version. Android checks the current resolved provider metadata and probes the identity on the acquired binder. The browser and Linux recheck compatibility against the currently installed artifact before dispatch. Discovery is bounded to 128 results and fails if the set exceeds the bound.",
+      "recommendation": "Use the scoped request API for a discovered provider and separately authorize sensitive provider operations."
+    },
+    {
+      "id": "APP-6",
+      "severity": "medium",
+      "status": "fixed",
+      "title": "Installed live Linux calls require the executable of the advertised revision",
+      "files": [],
+      "evidence": "Tao tools/open-app verifies the current executable digest, and src/zx/apps.c checks Unix peer credentials, compares the peer executable to the current installed UI file and validates the API identity. The provider verifies its own digest on startup and checks the current revision before dispatch.",
+      "recommendation": "Keep the registry writable only by its owner. Treat an unavailable receipt as an unknown mutation outcome."
     }
   ],
   "limitations": [
@@ -80,6 +101,21 @@
       "title": "W3C Web Locks editor’s draft",
       "url": "https://w3c.github.io/web-locks/",
       "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "Android PackageManager",
+      "url": "https://developer.android.com/reference/android/content/pm/PackageManager",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "Android ContentProvider",
+      "url": "https://developer.android.com/reference/android/content/ContentProvider",
+      "accessed_at": "2026-12-09"
+    },
+    {
+      "title": "Android restrictions on starting activities from the background",
+      "url": "https://developer.android.com/guide/components/activities/secure-bal",
+      "accessed_at": "2026-12-09"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Installed application source review
 
-Reviewed on December 8, 2026. `report.json` records the exact module files
+Reviewed on December 9, 2026. `report.json` records the exact module files
 reviewed. The TypeScript wrapper produces one request envelope, validates API
 numbers and checks returned identities. The separate lifecycle dispatcher
 passes typed calls to code supplied by the embedding app. It assumes the
@@ -15,6 +15,24 @@ which legitimately owns that authority can choose its own replies, and the
 client has no publisher signature pin. The registered provider must enforce
 application-specific permissions before accepting private or mutating calls.
 [Android ContentProviderClient](https://developer.android.com/reference/android/content/ContentProviderClient)
+
+Contract discovery uses a self-declared contract name and exact version.
+Android enumerates visible providers and retains only exported, uniquely
+resolved authorities. Linux and browser discovery use current installation
+metadata and verified artifacts. Each host checks the contract again when
+it dispatches a request, including after replacement or removal. The
+discovery reply is limited to 128 installations. Listing an application
+does not grant it access to consumer records or authenticate its publisher.
+[Android PackageManager](https://developer.android.com/reference/android/content/pm/PackageManager)
+
+The Android runtime provider class dispatches private calls on the active ZX
+activity's main thread and checks that the Binder caller shares its package
+signature. The identity probe carries no account data. A foreground request
+requires window focus in the consumer, an explicit provider UI declaration and
+a successful provider reply before the consumer opens the resolved package's
+activity. Applications using another provider class define their own policy.
+[Android ContentProvider](https://developer.android.com/reference/android/content/ContentProvider)
+[Android activity security](https://developer.android.com/guide/components/activities/secure-bal)
 
 The accompanying Tao browser registry writes artifact bytes before updating
 the current pointer. Previously independent documents could both pass the
@@ -35,3 +53,12 @@ in the consumer process and has no separate CPU budget. Source reviewed for
 these host observations lives in Tao (`src/zx/apps.c`,
 `src/platform/web/installed.ts` and `tools/install-app`). Its revision is
 tracked in the Tao repository rather than in this module's fingerprints.
+
+The Linux live UI endpoint checks local peer credentials and compares the peer
+process executable to the UI file in the current installation. The launcher
+verifies the executable digest before opening it. The running provider rechecks
+current revision before dispatching. Linux and Android return completed request
+receipts synchronously. Browser callers poll a single invocation, which avoids
+resending a mutation when its reply is delayed. A missing receipt leaves the
+outcome unknown to the consumer. These checks still assume a trusted local
+registry owner and trusted same-origin web content.

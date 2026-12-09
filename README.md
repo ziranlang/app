@@ -21,6 +21,15 @@ application lifecycle protocol (identify, frame, command, save, back) used
 between a rendering host and an embedded application; it is independent of
 the registry resolution below.
 
+Providers can advertise named contracts independently of their service API.
+`listInstalledApps(contract, version)` returns the current installations with
+that exact contract version after validating each installation and its service
+identity. `requestInstalledContract(app, contract, version, request)` checks
+the advertised contract again before forwarding the request. Consumers use
+the provider ID returned by discovery and the same string service envelope
+for every platform. Providers enforce authorization for their own data and
+commands.
+
 ## Registry layout
 
 The shared registry root is `ZIRAN_APPS_ROOT`, otherwise
@@ -39,6 +48,10 @@ installation atomically:
 - The manifest `[app]` table carries the stable `id`, service `source`, offered
   `api`, monotonic `sequence` and optional Linux `service` executable. IDs begin with a lowercase ASCII letter and
   contain up to 63 lowercase ASCII letters, digits or hyphens.
+- An optional `[capabilities]` table maps contract IDs to positive integer
+  versions, for example `org.example.photos = 1`. The installer stores the
+  mapping in the revision's `capabilities` object. Contract IDs begin with a
+  lowercase letter and use lowercase ASCII letters, digits, hyphens and dots.
 - The image must export `CamelCase(id) + "Service"` from its root module
   (`dew` exports `DewService`). The export takes one string request and
   returns one string response.
@@ -77,6 +90,8 @@ capability as one exported `ContentProvider` per stable application ID:
   by the operating system.
 - Provider meta-data `org.ziranlang.installed-api`: the integer API version
   the capability serves.
+- Optional provider meta-data `org.ziranlang.installed-contract.<contract>`:
+  the integer version of an advertised contract.
 - Consumer call: method `org.ziranlang.installedapp.request`, argument is the
   request string, extras carry `id` and `api`. The reply Bundle carries the
   reply string in the `reply` key.
@@ -112,3 +127,5 @@ Storage. Same-origin documents share installs and receive updates over a
 BroadcastChannel. A provider that needs browser host APIs can publish one
 trusted same-origin module with an independently verified digest. The install
 format and example are documented in Tao's `tools/apps/README.md`.
+The optional `capabilities` object follows the same contract IDs and version
+rules as the Linux install record.
