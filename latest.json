@@ -9,7 +9,7 @@
     "file": "bundle.tar",
     "sha256": "9e548480a72b200240a89d2b8daad3c7f5bcc7a12de6a8dbd4cfd07b8edd3c34"
   },
-  "commit": "24b3e11e9e956a6be96340bb22cd4102c8bad194",
+  "commit": "e19adfef5e2f74e494a203eb400fc86b28553d99",
   "dependencies": {},
   "dirty": false,
   "entries": {
@@ -51,7 +51,7 @@
       },
       "file": "installed.zx",
       "interface": "installed.zx.d.ts",
-      "interface_sha256": "60d67f3d3ec10dd82b90a8461015dcb431f4283c0113ed79f84bfa9c7edcca48",
+      "interface_sha256": "769ac8203f70dc015dc96d4674b7e28d173742324535ee0a5107592f6ddad4dd",
       "kind": "library",
       "sha256": "cc6e51e7d114ee81c29bb5045b63864e16856c844c15544271b03baa5536e423",
       "source": "installed.ts"
@@ -88,7 +88,7 @@
       },
       "file": "protocol.zx",
       "interface": "protocol.zx.d.ts",
-      "interface_sha256": "71f33833540479f64ed888133ad3d6752d61c2470232c674061280308e2e3017",
+      "interface_sha256": "5836d1e3befb56f507ca0972250f9c87c0f7b09a66ab47869403d09cdd5b461f",
       "kind": "library",
       "sha256": "7789f5e72bd08ee0695a93b42c3b80b86a9d2613c4c76377bcb0402d95da1dd4",
       "source": "protocol.ts"
@@ -105,8 +105,8 @@
   },
   "name": "ziran/app",
   "toolchain": {
-    "commit": "aef9041f9353835634a36c42168190ecd056345e",
-    "compiler_sha256": "cd222ddd855a3896efdc15aa8d1d76907661c46e3d86afd320bd7aacc804ba44",
+    "commit": "39b6b8b54309910287eb9a9ae21ae36cfbe7ecb0",
+    "compiler_sha256": "8807df313b44eb0c10745836a459ab4c3150498c7eb6cc76f0befff30ca21866",
     "repository": "ziran/tao",
     "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
   }
