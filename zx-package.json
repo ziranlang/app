@@ -13,7 +13,11 @@
     }
   },
   "hosts": {
-    "service": "apps/service.json"
+    "service": "apps/service.json",
+    "native": "native.json"
   },
-  "assets": ["audit/README.md", "audit/report.json"]
+  "assets": [
+    "audit/README.md",
+    "audit/report.json"
+  ]
 }

@@ -9,9 +9,11 @@
     "apps/java/InstalledApps.java": "046925dc871d43ecaed441ff0bec9c3b0966494cfb8010dd0d570d7247f73c0e",
     "apps/native.c": "be3a11d8c9ed88f6745c1dd0a5791ab55b8d0b67f25fba9eb9a1ca1df96a72d0",
     "apps/service.json": "802e7e3198aae89cd4983889f9063ce0148715cced0510283deeb4a4d0f3dd1b",
-    "installed.ts": "31894cac7bd6e18317473f86d663d7599c0bcc6431fb6f530c59d33f2d7f95e7",
-    "protocol.ts": "aaecbae19da51c0ec7b8dcd0536457bffa5b195c7b5708b8b29d9ee30fdad36c",
-    "zx-package.json": "d0a20758651916a173422fb6f3f4511f1cf6f83af4acd8541445920bedf62436"
+    "client.c": "964208dfce068ae5a52fccf6b345cfc2dc85a18a81a88e9f4b903aa383b662bc",
+    "installed.ts": "e96dc7e669c5afe8e9e1a013f4f125955c2fb951b3259b4317a9a16d59d8b653",
+    "native.json": "9acd8386e6dc1a5f24779878d3d2c404a13fb16f63d4cedb17c53e17b12d7093",
+    "protocol.ts": "d5b0fcd6d8db836602fcfa20b80e6cd2ec76a1f6a3630759e989ff05026eeffd",
+    "zx-package.json": "062a690b0fce34e8b141fc5e3da2474c573a9be772d8147aba3b86bb3be7c351"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -33,7 +35,7 @@
       "title": "Authority ownership and a local digest do not authenticate a publisher",
       "files": [
         "apps/java/InstalledApps.java",
-        "installed.ts"
+        "client.c"
       ],
       "evidence": "The installed service supplies its own identity response. Android accepts the package that owns the authority. Tao virtual registry metadata contains the digest alongside the artifact, and browser scripts from the same origin can update both.",
       "recommendation": "Use a trusted distribution source for executable providers and document which apps may access sensitive provider operations."
@@ -53,7 +55,7 @@
       "status": "open",
       "title": "Portable installed code shares the consumer process resource budget",
       "files": [
-        "installed.ts"
+        "client.c"
       ],
       "evidence": "The Tao Linux and browser runtimes invoke portable ZX code synchronously inside the consumer process with service bindings unprovided, but without a portable interpreter instruction or heap limit.",
       "recommendation": "Treat all installed code as trusted and evaluate resource limits independently of capability isolation."
@@ -64,7 +66,7 @@
       "status": "fixed",
       "title": "A cached discovery result cannot authorize requests after provider replacement",
       "files": [
-        "installed.ts",
+        "client.c",
         "apps/java/InstalledApps.java"
       ],
       "evidence": "The request names one contract and version. Android checks the current resolved provider metadata and probes the identity on the acquired binder. The browser and Linux recheck compatibility against the currently installed artifact before dispatch. Discovery is bounded to 128 results and fails if the set exceeds the bound.",
@@ -127,6 +129,19 @@
         "installed.ts"
       ],
       "scope": "Compared installed.ts with its prior reviewed fingerprint. The only source change is the import of fixed host or UI bindings from the canonical core. The called binding, arguments, and provider implementations are identical."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "5c764a66e1e09f9c1f2f6607a29f80a0bc861274",
+      "files": [
+        "client.c",
+        "installed.ts",
+        "native.json",
+        "protocol.ts",
+        "zx-package.json"
+      ],
+      "scope": "Compared the C guest with the previous TypeScript SDK. Rechecked lifecycle callback order, discovery count and API bounds, exact request envelopes, stable polling receipts and terminal outcomes. Verified native Linux and browser registries and the Android host linkage."
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { native } from "ziran";
+
 // Optional application lifecycle messages. Rendering and services stay with
 // the embedding host; identification does not prepare or open the app.
 export const protocol = 0x41505031,
@@ -32,22 +34,20 @@ export interface Application {
   command: (command: string) => string;
 }
 
+const dispatchApplication = native("app.dispatch") as (
+  app: Application,
+  request: Request,
+  protocol: number,
+  minimumApi: number,
+  modes: {
+    identify: number;
+    frame: number;
+    command: number;
+    save: number;
+    back: number;
+  }
+) => Response;
+
 export function dispatch(app: Application, request: Request): Response {
-  if (request.mode === modes.identify) {
-    return { code: protocol, identity: app.identity, minimumApi };
-  }
-  if (request.language !== undefined && app.locale) {
-    app.locale(request.language);
-  }
-  let reply: string | undefined;
-  if (request.mode === modes.frame) {
-    reply = app.frame();
-  } else if (request.mode === modes.save) {
-    reply = app.save() ? "saved" : "failed";
-  } else if (request.mode === modes.back) {
-    reply = app.back() ? "handled" : "unhandled";
-  } else if (request.mode === modes.command) {
-    reply = app.command(request.command || "");
-  }
-  return { code: 0, reply };
+  return dispatchApplication(app, request, protocol, minimumApi, modes);
 }

@@ -75,3 +75,17 @@ Source follow-up at `5073a23`. Compared installed.ts with its prior reviewed
 fingerprint. The only source change is the import of fixed host or UI
 bindings from the canonical core. The called binding, arguments, and
 provider implementations are identical.
+
+The typed native follow-up reviewed the C guest against `5c764a6`.
+Identification still reads app identity without invoking locale or frame.
+Discovery still bounds the contract to 127 UTF-16 units and the reply to
+128 entries, then checks each integer API. Invocation submits the same
+envelope once and reuses the initial receipt while pending. The C client
+accepts the same terminal replies and continues to use the same apps
+service on each host.
+
+Compared 68 exact traces against the previous TypeScript on Linux and
+Wasm. The existing Linux registry checks covered upgrades, rejected
+metadata and concurrent installations. A private Chromium registry test
+covered two revisions, discovery and contract version checks. Android
+linked the same installed-app provider for both supported ABIs.

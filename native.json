@@ -1,0 +1,4 @@
+{
+  "register": "zx_app_register",
+  "sources": ["client.c"]
+}
