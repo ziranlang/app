@@ -70,3 +70,8 @@ Activity and the pinned provider's positive response. Package metadata,
 binder pinning, the identity probe and request limits are checked on the
 same paths. The provider remains responsible for caller and account scope
 authorization.
+
+Source follow-up at `5073a23`. Compared installed.ts with its prior reviewed
+fingerprint. The only source change is the import of fixed host or UI
+bindings from the canonical core. The called binding, arguments, and
+provider implementations are identical.

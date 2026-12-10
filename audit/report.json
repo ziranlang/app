@@ -6,12 +6,12 @@
   "reviewed_at": "2026-12-09",
   "source_commit": "1cf12aee43be3fb24fb7d19e5aabb249c9f92687",
   "source_files": {
-    "installed.ts": "65eadc5e450fc7d469c681baa94d262a973c676975c3b54214b14c990cad13dd",
-    "protocol.ts": "aaecbae19da51c0ec7b8dcd0536457bffa5b195c7b5708b8b29d9ee30fdad36c",
-    "zx-package.json": "d0a20758651916a173422fb6f3f4511f1cf6f83af4acd8541445920bedf62436",
-    "apps/service.json": "802e7e3198aae89cd4983889f9063ce0148715cced0510283deeb4a4d0f3dd1b",
+    "apps/java/InstalledApps.java": "046925dc871d43ecaed441ff0bec9c3b0966494cfb8010dd0d570d7247f73c0e",
     "apps/native.c": "be3a11d8c9ed88f6745c1dd0a5791ab55b8d0b67f25fba9eb9a1ca1df96a72d0",
-    "apps/java/InstalledApps.java": "046925dc871d43ecaed441ff0bec9c3b0966494cfb8010dd0d570d7247f73c0e"
+    "apps/service.json": "802e7e3198aae89cd4983889f9063ce0148715cced0510283deeb4a4d0f3dd1b",
+    "installed.ts": "31894cac7bd6e18317473f86d663d7599c0bcc6431fb6f530c59d33f2d7f95e7",
+    "protocol.ts": "aaecbae19da51c0ec7b8dcd0536457bffa5b195c7b5708b8b29d9ee30fdad36c",
+    "zx-package.json": "d0a20758651916a173422fb6f3f4511f1cf6f83af4acd8541445920bedf62436"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -116,6 +116,17 @@
       "title": "Android restrictions on starting activities from the background",
       "url": "https://developer.android.com/guide/components/activities/secure-bal",
       "accessed_at": "2026-12-09"
+    }
+  ],
+  "follow_up_reviews": [
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "5073a2385bedab2b0fb3d3441da5f830a4019920",
+      "files": [
+        "installed.ts"
+      ],
+      "scope": "Compared installed.ts with its prior reviewed fingerprint. The only source change is the import of fixed host or UI bindings from the canonical core. The called binding, arguments, and provider implementations are identical."
     }
   ]
 }
