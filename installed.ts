@@ -5,7 +5,7 @@
 // registry, verifies its recorded digest and invokes the exported service of
 // the installed artifact through the shared application service binding.
 import { parseJson } from "ziran";
-import { service } from "ziran/host";
+import { service } from "ziran";
 
 // The one literal service binding of this module: the generic installed
 // application entry point registered by the runtime. Every installed
