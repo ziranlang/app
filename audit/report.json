@@ -12,7 +12,7 @@
     "client.c": "964208dfce068ae5a52fccf6b345cfc2dc85a18a81a88e9f4b903aa383b662bc",
     "installed.ts": "e96dc7e669c5afe8e9e1a013f4f125955c2fb951b3259b4317a9a16d59d8b653",
     "native.json": "9acd8386e6dc1a5f24779878d3d2c404a13fb16f63d4cedb17c53e17b12d7093",
-    "protocol.ts": "d5b0fcd6d8db836602fcfa20b80e6cd2ec76a1f6a3630759e989ff05026eeffd",
+    "protocol.ts": "9056215090b3bebcd623fa1891ffefaaeb5ddec1954c32f2e091623889d9bb7a",
     "zx-package.json": "59e4fda6f6dc52792113809f9900c826f0977bda71cd3a49b9cd2605d90e1876"
   },
   "status": "reviewed-with-findings",
@@ -151,6 +151,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the manifest with the preceding review. The description is the only changed field. All other reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Claude-assisted internal review",
+      "source_commit": "b48499560d3aa18e60d75bc66ed668b7b13ae25b",
+      "files": [
+        "protocol.ts"
+      ],
+      "scope": "Compared protocol.ts with the preceding reviewed version. The only change is wording in one comment; no code, declaration or behavior changed. All other reviewed source fingerprints matched."
     }
   ]
 }
