@@ -1,6 +1,6 @@
 import { native } from "ziran";
 
-// Optional application lifecycle messages. Rendering and services stay with
+// Application lifecycle messages. Rendering and services stay with
 // the embedding host; identification does not prepare or open the app.
 export const protocol = 0x41505031,
   minimumApi = 1;

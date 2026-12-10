@@ -16,7 +16,7 @@ reports unavailable. Replies pass through `installedApi`, which rejects
 another ID and non-integer APIs; consumers treat an undefined reply as an
 unavailable service. The application ID `apps` is reserved for this entry
 point and rejected by the deployment script. Use this entry point for installed
-application calls. `protocol.ts` holds the optional
+application calls. `protocol.ts` holds the
 application lifecycle protocol (identify, frame, command, save, back) used
 between a rendering host and an embedded application; it is independent of
 the registry resolution below.
@@ -63,7 +63,7 @@ installation atomically:
   unavailable instead of executed.
 
 At call time the Linux runtime re-reads the current pointer and verifies the
-digest of the selected provider. Portable providers run in an isolated
+digest of the selected provider. Image providers run in an isolated
 interpreter without the UI, data or network host of the calling process.
 An installed executable runs with the consumer's operating-system user
 permissions in a separate process. Install executable providers you trust
@@ -71,9 +71,9 @@ under the same account. Missing or broken installations return undefined.
 
 ## Platform limits
 
-- Linux desktop: both portable and executable providers, including calls from ahead-of-time compiled consumers.
+- Linux desktop: both image and executable providers, including calls from ahead-of-time compiled consumers.
 - Android: supported through IPC; see the Android contract below.
-- Browser: `tools/apps` resolves the installed ZX provider through the shared
+- Browser: `tools/apps` resolves the installed provider through the shared
   store of a secure origin. Cache Storage holds the immutable artifact and
   current pointer, Web Locks serialize revision changes, and BroadcastChannel
   refreshes open consumer pages. Different origins have independent stores.
@@ -129,6 +129,6 @@ registry stores revisions and a current revision pointer in the origin's Cache
 Storage. Same-origin documents share installs and receive updates over a
 BroadcastChannel. A provider that needs browser host APIs can publish one
 trusted same-origin module with an independently verified digest. The install
-format and example are documented in Tao's `tools/apps/README.md`.
+format and example are documented in Ziran's `tools/apps/README.md`.
 The optional `capabilities` object follows the same contract IDs and version
 rules as the Linux install record.
