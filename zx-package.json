@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/app",
-  "description": "Generic Tao app module for portable ZX applications.",
+  "description": "One shared installation of each app for every program that runs it.",
   "entries": {
     "installed": {
       "source": "installed.ts",

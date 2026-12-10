@@ -1,6 +1,6 @@
 # Installed applications
 
-One shared installation per stable application ID serves every running Tao
+One shared installation per stable application ID serves every running
 application. The artifact is not bundled into consumers; the native runtime
 resolves the current installation at each service call.
 
