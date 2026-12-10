@@ -13,7 +13,7 @@
     "installed.ts": "e96dc7e669c5afe8e9e1a013f4f125955c2fb951b3259b4317a9a16d59d8b653",
     "native.json": "9acd8386e6dc1a5f24779878d3d2c404a13fb16f63d4cedb17c53e17b12d7093",
     "protocol.ts": "d5b0fcd6d8db836602fcfa20b80e6cd2ec76a1f6a3630759e989ff05026eeffd",
-    "zx-package.json": "062a690b0fce34e8b141fc5e3da2474c573a9be772d8147aba3b86bb3be7c351"
+    "zx-package.json": "59e4fda6f6dc52792113809f9900c826f0977bda71cd3a49b9cd2605d90e1876"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -142,6 +142,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the C guest with the previous TypeScript SDK. Rechecked lifecycle callback order, discovery count and API bounds, exact request envelopes, stable polling receipts and terminal outcomes. Verified native Linux and browser registries and the Android host linkage."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "6363cd32b4dc1d2361bcbf0bb2cf45ae769ed1de",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the manifest with the preceding review. The description is the only changed field. All other reviewed source fingerprints matched."
     }
   ]
 }

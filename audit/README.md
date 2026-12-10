@@ -89,3 +89,6 @@ Wasm. The existing Linux registry checks covered upgrades, rejected
 metadata and concurrent installations. A private Chromium registry test
 covered two revisions, discovery and contract version checks. Android
 linked the same installed-app provider for both supported ABIs.
+
+The manifest follow-up at `6363cd32b4dc` verified the description edit.
+All other manifest fields and reviewed source fingerprints matched.
