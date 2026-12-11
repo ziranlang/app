@@ -4,7 +4,14 @@
 // ID at every service call: it reads the current revision of the shared
 // registry, verifies its recorded digest and invokes the exported service of
 // the installed artifact through the shared application service binding.
-import { native, service } from "ziran";
+import { service } from "ziran";
+import {
+  zx_app_installed_api,
+  zx_app_invoke_contract,
+  zx_app_list_installed,
+  zx_app_request_contract,
+  zx_app_request_installed
+} from "./client.c";
 
 // The one literal service binding of this module: the generic installed
 // application entry point registered by the runtime. Every installed
@@ -21,26 +28,13 @@ export interface InstalledApi {
   api: number;
 }
 
-const listInstalledNative = native("app.listInstalled") as (
-  transport: BoundService,
-  contract: string,
-  revision: number
-) => InstalledApi[] | undefined;
-
 /** Discover verified current installations advertising one exact contract version. */
 export function listInstalledApps(
   contract: string,
   revision: number
 ): InstalledApi[] | undefined {
-  return listInstalledNative(apps, contract, revision);
+  return zx_app_list_installed(apps, contract, revision) as InstalledApi[] | undefined;
 }
-
-const requestInstalledNative = native("app.requestInstalled") as (
-  transport: BoundService,
-  id: string,
-  api: number,
-  request: string
-) => string | undefined;
 
 /** Send one request to the installed application `id` under contract
     version `api`. The runtime resolves the current installation at call
@@ -52,17 +46,8 @@ export function requestInstalledApp(
   api: number,
   request: string
 ): string | undefined {
-  return requestInstalledNative(apps, id, api, request);
+  return zx_app_request_installed(apps, id, api, request) as string | undefined;
 }
-
-const requestContractNative = native("app.requestContract") as (
-  transport: BoundService,
-  app: InstalledApi,
-  contract: string,
-  revision: number,
-  request: string,
-  foreground: boolean
-) => string | undefined;
 
 /** Call the current installation only while it advertises the discovered contract.
     Set foreground only for a user's request to open the provider UI. */
@@ -73,7 +58,8 @@ export function requestInstalledContract(
   request: string,
   foreground = false
 ): string | undefined {
-  return requestContractNative(apps, app, contract, revision, request, foreground);
+  return zx_app_request_contract(apps, app, contract, revision, request, foreground) as
+    string | undefined;
 }
 
 export interface InstalledReply {
@@ -85,15 +71,6 @@ export interface InstalledInvocation {
   poll: () => InstalledReply;
 }
 
-const invokeContractNative = native("app.invokeContract") as (
-  transport: BoundService,
-  app: InstalledApi,
-  contract: string,
-  revision: number,
-  request: string,
-  foreground: boolean
-) => InstalledInvocation;
-
 /** Begin a request once and poll its receipt on any host. */
 export function invokeInstalledContract(
   app: InstalledApi,
@@ -102,18 +79,20 @@ export function invokeInstalledContract(
   request: string,
   foreground = false
 ): InstalledInvocation {
-  return invokeContractNative(apps, app, contract, revision, request, foreground);
+  return zx_app_invoke_contract(
+    apps,
+    app,
+    contract,
+    revision,
+    request,
+    foreground
+  ) as InstalledInvocation;
 }
-
-const installedApiNative = native("app.installedApi") as (
-  reply: string | undefined,
-  id: string
-) => InstalledApi | undefined;
 
 /** Read an identity reply, rejecting another ID or a non-integer API. */
 export function installedApi(
   reply: string | undefined,
   id: string
 ): InstalledApi | undefined {
-  return installedApiNative(reply, id);
+  return zx_app_installed_api(reply, id) as InstalledApi | undefined;
 }

@@ -1,247 +1,224 @@
-#include "zx/json.h"
-#include "zx/runtime.h"
-
 #include <math.h>
-
-#define FIELD_COUNT(fields) (sizeof(fields) / sizeof((fields)[0]))
+#include <ziran_value.h>
 
 enum { DISCOVERY_LIMIT = 128, CONTRACT_LIMIT = 127, INVOCATION_LIMIT = 128 };
 
-static ZxValue get(ZxRuntime *r, ZxValue record, const char *name) {
-  return zx_get(r, record, zx_utf8(r, name));
+static zx_value get(zx_value record, const char *name) {
+  return zxv_get(record, zxv_string(name));
 }
 
-static void set(ZxRuntime *r, ZxValue record, const char *name, ZxValue value) {
-  zx_set(r, record, zx_utf8(r, name), value);
+static void set(zx_value record, const char *name, zx_value value) {
+  zxv_set(record, zxv_string(name), value);
 }
 
-static ZxValue object(ZxRuntime *r, const char *const *names, const ZxValue *values,
-                      size_t count) {
-  ZxValue record = zx_object(r, NULL, NULL, 0);
-  for (size_t i = 0; i < count; i++) {
-    set(r, record, names[i], values[i]);
+static int version(zx_value value) {
+  if (!zxv_is_number(value)) {
+    return 0;
   }
+  double number = zxv_as_number(value);
+  return number >= 1 && number <= 2147483647 && floor(number) == number;
+}
+
+static int bounded_string(zx_value value, int limit) {
+  if (!zxv_is_string(value)) {
+    return 0;
+  }
+  double length = zxv_length(value);
+  return length > 0 && length <= limit;
+}
+
+static int is_object(zx_value value) {
+  return !zxv_equal(value, zxv_null()) &&
+         zxv_equal(zxv_typeof(value), zxv_string("object"));
+}
+
+static zx_value parsed_reply(zx_value reply) {
+  if (zxv_equal(reply, zxv_undefined())) {
+    return zxv_undefined();
+  }
+  zx_value parsed = zxv_json_parse_safe(reply);
+  return zxv_truth(get(parsed, "ok")) ? get(parsed, "value") : zxv_undefined();
+}
+
+static zx_value send(zx_value transport, zx_value record) {
+  return zxv_call1(transport, zxv_json_stringify(record));
+}
+
+zx_value zx_app_dispatch(zx_value app, zx_value request, zx_value code,
+                         zx_value minimum_api, zx_value modes) {
+  zx_value mode = get(request, "mode");
+  zx_value response = zxv_object();
+  if (zxv_equal(mode, get(modes, "identify"))) {
+    set(response, "code", code);
+    set(response, "identity", get(app, "identity"));
+    set(response, "minimumApi", minimum_api);
+    return response;
+  }
+  zx_value language = get(request, "language");
+  if (!zxv_equal(language, zxv_undefined()) && zxv_truth(get(app, "locale"))) {
+    zxv_call1(get(app, "locale"), language);
+  }
+  mode = get(request, "mode");
+  zx_value reply = zxv_undefined();
+  if (zxv_equal(mode, get(modes, "frame"))) {
+    reply = zxv_call0(get(app, "frame"));
+  } else if (zxv_equal(mode, get(modes, "save"))) {
+    int saved = zxv_truth(zxv_call0(get(app, "save")));
+    reply = zxv_string(saved ? "saved" : "failed");
+  } else if (zxv_equal(mode, get(modes, "back"))) {
+    int handled = zxv_truth(zxv_call0(get(app, "back")));
+    reply = zxv_string(handled ? "handled" : "unhandled");
+  } else if (zxv_equal(mode, get(modes, "command"))) {
+    zx_value command = get(request, "command");
+    if (!zxv_truth(command)) {
+      command = zxv_string("");
+    }
+    reply = zxv_call1(get(app, "command"), command);
+  }
+  set(response, "code", zxv_number(0));
+  set(response, "reply", reply);
+  return response;
+}
+
+static zx_value identity(zx_value id, zx_value api) {
+  zx_value record = zxv_object();
+  set(record, "id", id);
+  set(record, "api", api);
   return record;
 }
 
-static int equal(ZxRuntime *r, ZxValue left, ZxValue right) {
-  return zx_truth(zx_binary(r, 6, left, right));
-}
-
-static int version(ZxValue value) {
-  return value.type == ZX_NUMBER && value.number >= 1 && value.number <= 2147483647 &&
-         floor(value.number) == value.number;
-}
-
-static int bounded_string(ZxValue value, size_t limit) {
-  return value.type == ZX_STRING && value.heap->length && value.heap->length <= limit;
-}
-
-static int is_object(ZxValue value) {
-  return value.type == ZX_OBJECT || value.type == ZX_ARRAY;
-}
-
-static ZxValue parsed_reply(ZxRuntime *r, ZxValue reply) {
-  if (reply.type == ZX_VOID) {
-    return zx_void();
+zx_value zx_app_list_installed(zx_value transport, zx_value contract,
+                               zx_value revision) {
+  if (!bounded_string(contract, CONTRACT_LIMIT) || !version(revision)) {
+    return zxv_undefined();
   }
-  ZxValue parsed = zx_json_parse(r, reply, 1);
-  return zx_truth(get(r, parsed, "ok")) ? get(r, parsed, "value") : zx_void();
-}
-
-static ZxValue send(ZxRuntime *r, ZxValue transport, ZxValue record) {
-  ZxValue request = zx_json_stringify(r, record);
-  return zx_call(r, transport, &request, 1);
-}
-
-static ZxValue dispatch(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
-  (void)self;
-  if (count != 5) {
-    zx_error("app.dispatch expects five arguments");
+  zx_value request = zxv_object();
+  set(request, "discover", contract);
+  set(request, "version", revision);
+  zx_value reply = parsed_reply(send(transport, request));
+  if (!zxv_is_array(reply) || zxv_length(reply) > DISCOVERY_LIMIT) {
+    return zxv_undefined();
   }
-  ZxValue app = args[0], request = args[1], modes = args[4];
-  ZxValue mode = get(r, request, "mode");
-  if (equal(r, mode, get(r, modes, "identify"))) {
-    const char *names[] = {"code", "identity", "minimumApi"};
-    const ZxValue values[] = {args[2], get(r, app, "identity"), args[3]};
-    return object(r, names, values, FIELD_COUNT(names));
-  }
-  ZxValue language = get(r, request, "language");
-  if (language.type != ZX_VOID && zx_truth(get(r, app, "locale"))) {
-    zx_call(r, get(r, app, "locale"), &language, 1);
-  }
-  mode = get(r, request, "mode");
-  ZxValue reply = zx_void();
-  if (equal(r, mode, get(r, modes, "frame"))) {
-    reply = zx_call(r, get(r, app, "frame"), NULL, 0);
-  } else if (equal(r, mode, get(r, modes, "save"))) {
-    int saved = zx_truth(zx_call(r, get(r, app, "save"), NULL, 0));
-    reply = zx_utf8(r, saved ? "saved" : "failed");
-  } else if (equal(r, mode, get(r, modes, "back"))) {
-    int handled = zx_truth(zx_call(r, get(r, app, "back"), NULL, 0));
-    reply = zx_utf8(r, handled ? "handled" : "unhandled");
-  } else if (equal(r, mode, get(r, modes, "command"))) {
-    ZxValue command = get(r, request, "command");
-    if (!zx_truth(command)) {
-      command = zx_utf8(r, "");
-    }
-    reply = zx_call(r, get(r, app, "command"), &command, 1);
-  }
-  const char *names[] = {"code", "reply"};
-  const ZxValue values[] = {zx_number(0), reply};
-  return object(r, names, values, FIELD_COUNT(names));
-}
-
-static ZxValue identity(ZxRuntime *r, ZxValue id, ZxValue api) {
-  const char *names[] = {"id", "api"};
-  const ZxValue values[] = {id, api};
-  return object(r, names, values, FIELD_COUNT(names));
-}
-
-static ZxValue list_installed(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                              size_t count) {
-  (void)self;
-  if (count != 3 || !bounded_string(args[1], CONTRACT_LIMIT) || !version(args[2])) {
-    return zx_void();
-  }
-  const char *names[] = {"discover", "version"};
-  const ZxValue values[] = {args[1], args[2]};
-  ZxValue reply =
-      parsed_reply(r, send(r, args[0], object(r, names, values, FIELD_COUNT(names))));
-  if (reply.type != ZX_ARRAY || reply.heap->length > DISCOVERY_LIMIT) {
-    return zx_void();
-  }
-  ZxValue records[DISCOVERY_LIMIT];
-  for (size_t i = 0; i < reply.heap->length; i++) {
-    ZxValue record = reply.heap->items[i];
+  int count = (int)zxv_length(reply);
+  zx_value records = zxv_array();
+  for (int i = 0; i < count; i++) {
+    zx_value record = zxv_get(reply, zxv_number(i));
     if (!is_object(record)) {
-      return zx_void();
+      return zxv_undefined();
     }
-    ZxValue id = get(r, record, "id");
-    ZxValue api = get(r, record, "api");
-    if (id.type != ZX_STRING || !version(api)) {
-      return zx_void();
+    zx_value id = get(record, "id");
+    zx_value api = get(record, "api");
+    if (!zxv_is_string(id) || !version(api)) {
+      return zxv_undefined();
     }
-    records[i] = identity(r, id, api);
+    zxv_set(records, zxv_number(i), identity(id, api));
   }
-  return zx_array(r, records, reply.heap->length);
+  return records;
 }
 
-static ZxValue request_app(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                           size_t count) {
-  (void)self;
-  if (count != 4 || !version(args[2])) {
-    return zx_void();
+zx_value zx_app_request_installed(zx_value transport, zx_value id, zx_value api,
+                                  zx_value request) {
+  if (!version(api)) {
+    return zxv_undefined();
   }
-  const char *names[] = {"id", "api", "request"};
-  return send(r, args[0], object(r, names, args + 1, FIELD_COUNT(names)));
+  zx_value packet = identity(id, api);
+  set(packet, "request", request);
+  return send(transport, packet);
 }
 
-static ZxValue request_contract(ZxRuntime *r, const ZxValue *args, int start) {
-  ZxValue api = get(r, args[1], "api");
-  if (!version(api) || !version(args[3])) {
-    return zx_void();
+static zx_value request_contract(zx_value transport, zx_value app, zx_value contract,
+                                 zx_value revision, zx_value request,
+                                 zx_value foreground, int start) {
+  zx_value api = get(app, "api");
+  if (!version(api) || !version(revision)) {
+    return zxv_undefined();
   }
-  const char *names[] = {"mode",    "id",      "api",       "contract",
-                         "version", "request", "foreground"};
-  const ZxValue values[] = {start ? zx_utf8(r, "start") : zx_void(),
-                            get(r, args[1], "id"),
-                            api,
-                            args[2],
-                            args[3],
-                            args[4],
-                            zx_truth(args[5]) ? zx_boolean(1) : zx_void()};
-  return send(r, args[0], object(r, names, values, FIELD_COUNT(names)));
+  zx_value packet = zxv_object();
+  if (start) {
+    set(packet, "mode", zxv_string("start"));
+  }
+  set(packet, "id", get(app, "id"));
+  set(packet, "api", api);
+  set(packet, "contract", contract);
+  set(packet, "version", revision);
+  set(packet, "request", request);
+  if (zxv_truth(foreground)) {
+    set(packet, "foreground", zxv_boolean(1));
+  }
+  return send(transport, packet);
 }
 
-static ZxValue call_contract(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                             size_t count) {
-  (void)self;
-  return count == 6 ? request_contract(r, args, 0) : zx_void();
+zx_value zx_app_request_contract(zx_value transport, zx_value app, zx_value contract,
+                                 zx_value revision, zx_value request,
+                                 zx_value foreground) {
+  return request_contract(transport, app, contract, revision, request, foreground, 0);
 }
 
-static ZxValue status(ZxRuntime *r, const char *word) {
-  ZxValue state = zx_utf8(r, word);
-  return object(r, (const char *[]){"state"}, &state, 1);
+static zx_value status(const char *word) {
+  zx_value result = zxv_object();
+  set(result, "state", zxv_string(word));
+  return result;
 }
 
-static void accept(ZxRuntime *r, ZxValue ticket, ZxValue text, int started) {
-  set(r, ticket, "result", status(r, "unavailable"));
-  ZxValue reply = parsed_reply(r, text);
+static void accept(zx_value ticket, zx_value text, int started) {
+  set(ticket, "result", status("unavailable"));
+  zx_value reply = parsed_reply(text);
   if (!is_object(reply)) {
     return;
   }
-  ZxValue state = get(r, reply, "state");
-  if (equal(r, state, zx_utf8(r, "done"))) {
-    ZxValue message = get(r, reply, "reply");
-    if (message.type == ZX_STRING) {
-      const char *names[] = {"state", "reply"};
-      const ZxValue values[] = {state, message};
-      set(r, ticket, "result", object(r, names, values, FIELD_COUNT(names)));
+  zx_value state = get(reply, "state");
+  if (zxv_equal(state, zxv_string("done"))) {
+    zx_value message = get(reply, "reply");
+    if (zxv_is_string(message)) {
+      zx_value result = zxv_object();
+      set(result, "state", state);
+      set(result, "reply", message);
+      set(ticket, "result", result);
     }
-  } else if (equal(r, state, zx_utf8(r, "pending"))) {
+  } else if (zxv_equal(state, zxv_string("pending"))) {
     if (started) {
-      ZxValue invocation = get(r, reply, "invocation");
+      zx_value invocation = get(reply, "invocation");
       if (bounded_string(invocation, INVOCATION_LIMIT)) {
-        set(r, ticket, "invocation", invocation);
+        set(ticket, "invocation", invocation);
       }
     }
-    if (zx_truth(get(r, ticket, "invocation"))) {
-      set(r, ticket, "result", status(r, "pending"));
+    if (zxv_truth(get(ticket, "invocation"))) {
+      set(ticket, "result", status("pending"));
     }
   }
 }
 
-static ZxValue poll(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
-  (void)args;
-  (void)count;
-  ZxValue ticket = self.heap->items[0], transport = self.heap->items[1];
-  ZxValue result = get(r, ticket, "result");
-  if (equal(r, get(r, result, "state"), zx_utf8(r, "pending"))) {
-    const char *names[] = {"mode", "invocation"};
-    const ZxValue values[] = {zx_utf8(r, "poll"), get(r, ticket, "invocation")};
-    ZxValue request = object(r, names, values, FIELD_COUNT(names));
-    accept(r, ticket, send(r, transport, request), 0);
+static zx_value poll(zx_value ticket, zx_value arguments) {
+  (void)arguments;
+  zx_value result = get(ticket, "result");
+  if (zxv_equal(get(result, "state"), zxv_string("pending"))) {
+    zx_value request = zxv_object();
+    set(request, "mode", zxv_string("poll"));
+    set(request, "invocation", get(ticket, "invocation"));
+    accept(ticket, send(get(ticket, "transport"), request), 0);
   }
-  return get(r, ticket, "result");
+  return get(ticket, "result");
 }
 
-static ZxValue invoke_contract(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                               size_t count) {
-  (void)self;
-  if (count != 6) {
-    zx_error("app.invokeContract expects six arguments");
-  }
-  ZxValue reply = request_contract(r, args, 1);
-  const char *names[] = {"result", "invocation"};
-  const ZxValue values[] = {status(r, "unavailable"), zx_utf8(r, "")};
-  ZxValue ticket = object(r, names, values, FIELD_COUNT(names));
-  accept(r, ticket, reply, 1);
-  ZxValue captures[] = {ticket, args[0]};
-  ZxValue handle = zx_native_closure(r, poll, captures, FIELD_COUNT(captures));
-  return object(r, (const char *[]){"poll"}, &handle, 1);
+zx_value zx_app_invoke_contract(zx_value transport, zx_value app, zx_value contract,
+                                zx_value revision, zx_value request,
+                                zx_value foreground) {
+  zx_value reply =
+      request_contract(transport, app, contract, revision, request, foreground, 1);
+  zx_value ticket = zxv_object();
+  set(ticket, "transport", transport);
+  set(ticket, "invocation", zxv_string(""));
+  accept(ticket, reply, 1);
+  zx_value handle = zxv_object();
+  set(handle, "poll", zxv_bind(poll, ticket));
+  return handle;
 }
 
-static ZxValue installed_api(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                             size_t count) {
-  (void)self;
-  if (count != 2) {
-    return zx_void();
+zx_value zx_app_installed_api(zx_value text, zx_value id) {
+  zx_value reply = parsed_reply(text);
+  if (!is_object(reply) || !zxv_equal(get(reply, "id"), id)) {
+    return zxv_undefined();
   }
-  ZxValue reply = parsed_reply(r, args[0]);
-  if (!is_object(reply) || !equal(r, get(r, reply, "id"), args[1])) {
-    return zx_void();
-  }
-  ZxValue api = get(r, reply, "api");
-  return version(api) ? identity(r, args[1], api) : zx_void();
-}
-
-void zx_app_register(ZxRuntime *r, void *host) {
-  (void)host;
-  zx_register_native(r, "app.dispatch", dispatch);
-  zx_register_native(r, "app.listInstalled", list_installed);
-  zx_register_native(r, "app.requestInstalled", request_app);
-  zx_register_native(r, "app.requestContract", call_contract);
-  zx_register_native(r, "app.invokeContract", invoke_contract);
-  zx_register_native(r, "app.installedApi", installed_api);
+  zx_value api = get(reply, "api");
+  return version(api) ? identity(id, api) : zxv_undefined();
 }

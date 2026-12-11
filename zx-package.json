@@ -13,8 +13,7 @@
     }
   },
   "hosts": {
-    "service": "apps/service.json",
-    "native": "native.json"
+    "service": "apps/service.json"
   },
   "assets": [
     "audit/README.md",

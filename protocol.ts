@@ -1,4 +1,4 @@
-import { native } from "ziran";
+import { zx_app_dispatch } from "./client.c";
 
 // Application lifecycle messages. Rendering and services stay with
 // the embedding host; identification does not prepare or open the app.
@@ -34,20 +34,6 @@ export interface Application {
   command: (command: string) => string;
 }
 
-const dispatchApplication = native("app.dispatch") as (
-  app: Application,
-  request: Request,
-  protocol: number,
-  minimumApi: number,
-  modes: {
-    identify: number;
-    frame: number;
-    command: number;
-    save: number;
-    back: number;
-  }
-) => Response;
-
 export function dispatch(app: Application, request: Request): Response {
-  return dispatchApplication(app, request, protocol, minimumApi, modes);
+  return zx_app_dispatch(app, request, protocol, minimumApi, modes) as Response;
 }
