@@ -9,6 +9,8 @@ import {
   zx_app_installed_api,
   zx_app_invoke_contract,
   zx_app_list_installed,
+  zx_app_launchers,
+  zx_app_launch,
   zx_app_request_contract,
   zx_app_request_installed
 } from "./client.c";
@@ -26,6 +28,21 @@ export type BoundService = (request: string) => string | undefined;
 export interface InstalledApi {
   id: string;
   api: number;
+}
+
+export interface LaunchableApp {
+  packageName: string;
+  label: string;
+}
+
+/** Android launcher entries for the user. Omit packages only for a chooser. */
+export function launchableApps(packages?: string[]): LaunchableApp[] | undefined {
+  return zx_app_launchers(apps, packages) as LaunchableApp[] | undefined;
+}
+
+/** Open a launcher entry from a foreground user gesture, without a service request. */
+export function launchApp(packageName: string): boolean {
+  return zx_app_launch(apps, packageName) as boolean;
 }
 
 /** Discover verified current installations advertising one exact contract version. */

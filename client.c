@@ -87,6 +87,39 @@ static zx_value identity(zx_value id, zx_value api) {
   return record;
 }
 
+zx_value zx_app_launchers(zx_value transport, zx_value packages) {
+  zx_value request = zxv_object();
+  set(request, "mode", zxv_string("launchers"));
+  if (!zxv_equal(packages, zxv_undefined())) {
+    if (!zxv_is_array(packages)) {
+      return zxv_undefined();
+    }
+    set(request, "packages", packages);
+  }
+  zx_value reply = parsed_reply(send(transport, request));
+  if (!zxv_is_array(reply)) {
+    return zxv_undefined();
+  }
+  for (int i = 0; i < zxv_length(reply); i++) {
+    zx_value record = zxv_get(reply, zxv_number(i));
+    if (!is_object(record) || !bounded_string(get(record, "packageName"), 255) ||
+        !zxv_is_string(get(record, "label"))) {
+      return zxv_undefined();
+    }
+  }
+  return reply;
+}
+
+zx_value zx_app_launch(zx_value transport, zx_value package_name) {
+  if (!bounded_string(package_name, 255)) {
+    return zxv_boolean(0);
+  }
+  zx_value request = zxv_object();
+  set(request, "mode", zxv_string("launch"));
+  set(request, "packageName", package_name);
+  return zxv_boolean(zxv_equal(send(transport, request), zxv_string("ok")));
+}
+
 zx_value zx_app_list_installed(zx_value transport, zx_value contract,
                                zx_value revision) {
   if (!bounded_string(contract, CONTRACT_LIMIT) || !version(revision)) {

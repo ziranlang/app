@@ -30,6 +30,12 @@ the provider ID returned by discovery and the same string service envelope
 for every platform. Providers enforce authorization for their own data and
 commands.
 
+On Android, `launchableApps()` lists enabled launcher apps other than the caller
+in device display order. Pass a list of package names to resolve just those
+shortcuts. Call `launchApp(packageName)` from a foreground user gesture. It
+resolves the current launcher activity again and returns false if unavailable.
+The launcher carries no provider request, record, account or completion event.
+
 ## Registry layout
 
 The shared registry root is `ZIRAN_APPS_ROOT`, otherwise

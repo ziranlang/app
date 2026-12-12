@@ -7,9 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -70,6 +74,12 @@ public final class InstalledApps {
                     : null;
             }
             Object mode = envelope.opt("mode");
+            if ("launchers".equals(mode)) {
+                return launchers(envelope.optJSONArray("packages"));
+            }
+            if ("launch".equals(mode)) {
+                return launch(envelope.getString("packageName"));
+            }
             if ("poll".equals(mode)) {
                 return "{\"state\":\"unavailable\"}";
             }
@@ -97,6 +107,69 @@ public final class InstalledApps {
         } catch (Exception failure) {
             return null;
         }
+    }
+
+    // A launcher entry never implies a service contract or access to its data.
+    private List<ResolveInfo> entries(String name) {
+        Intent intent =
+            new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        if (name != null) {
+            intent.setPackage(name);
+        }
+        List<ResolveInfo> result = new ArrayList<>();
+        for (ResolveInfo info :
+            context.getPackageManager().queryIntentActivities(intent, 0)) {
+            if (info.activityInfo != null && info.activityInfo.exported
+                && !context.getPackageName().equals(info.activityInfo.packageName)
+                && (name == null || name.equals(info.activityInfo.packageName))) {
+                result.add(info);
+            }
+        }
+        return result;
+    }
+
+    private String launchers(JSONArray names) throws Exception {
+        PackageManager packages = context.getPackageManager();
+        List<ResolveInfo> found = new ArrayList<>();
+        if (names == null) {
+            found = entries(null);
+        } else {
+            for (int i = 0; i < names.length(); i++) {
+                found.addAll(entries(names.getString(i)));
+            }
+        }
+        HashSet<String> seen = new HashSet<>();
+        List<ResolveInfo> apps = new ArrayList<>();
+        for (ResolveInfo info : found) {
+            if (seen.add(info.activityInfo.packageName)) {
+                apps.add(info);
+            }
+        }
+        Collections.sort(apps, new ResolveInfo.DisplayNameComparator(packages));
+        JSONArray result = new JSONArray();
+        for (ResolveInfo info : apps) {
+            result.put(new JSONObject()
+                    .put("packageName", info.activityInfo.packageName)
+                    .put("label", info.loadLabel(packages).toString()));
+        }
+        String json = result.toString();
+        return fits(json, MESSAGE_LIMIT) ? json : null;
+    }
+
+    private String launch(String name) {
+        Activity activity = window.get();
+        if (name.isEmpty() || activity == null || !activity.hasWindowFocus()) {
+            return null;
+        }
+        List<ResolveInfo> apps = entries(name);
+        if (apps.isEmpty()) {
+            return null;
+        }
+        ComponentName component =
+            new ComponentName(name, apps.get(0).activityInfo.name);
+        activity.startActivity(Intent.makeMainActivity(component).addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+        return "ok";
     }
 
     private static boolean validId(String id) {
