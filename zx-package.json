@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "ziran/app",
+  "license": "BSD-3-Clause",
   "description": "One shared installation of each app for every program that runs it.",
   "entries": {
     "installed": {
@@ -16,6 +17,7 @@
     "service": "apps/service.json"
   },
   "assets": [
+    "LICENSE",
     "audit/README.md",
     "audit/report.json"
   ]
