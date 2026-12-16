@@ -191,7 +191,8 @@ No platform library or new host I/O is needed. Original attribution and terms
 are retained in `links.LICENSE`. The SDK differential fixture records the exact
 original source hashes and import-only adaptations.
 
-For source development and declaration generation, restore the exact verification
-peer with `../../ziran install` here, then run `npm run bindings -- modules/app`
-from the SDK. This module's verification manifest/lock pins that peer separately
-from the package's consumer-selected RPC dependency.
+Build this SDK module with the sibling `modules/rpc` checkout at the exact
+revision in `zx-package.json`. Both C adapters import `../rpc/reply.ts`, the
+source of the public `ziran/rpc/reply` entry. Run `npm run bindings -- modules/app`
+from the SDK to generate declarations. Consumer projects install the published
+packages with their own `ziran.toml` and `ziran.lock`.

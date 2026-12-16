@@ -154,11 +154,11 @@ static Value valid_links(Value v) {
 }
 
 static Value reply_status(Value v) {
-  return zx_call(zx_import("ziran/rpc/reply", "replyStatus"), v);
+  return zx_call(zx_import("../rpc/reply.ts", "replyStatus"), v);
 }
 
 static Value decode_read(Value text) {
-  Value r = zx_call(zx_import("ziran/rpc/reply", "reply"), text);
+  Value r = zx_call(zx_import("../rpc/reply.ts", "reply"), text);
   if (!eq(get(r, "status"), "ok")) {
     return zx_props("status", get(r, "status"));
   }
@@ -167,7 +167,7 @@ static Value decode_read(Value text) {
 }
 
 static Value decode_receipt(Value text) {
-  return zx_call(zx_import("ziran/rpc/reply", "revisionReply"), text);
+  return zx_call(zx_import("../rpc/reply.ts", "revisionReply"), text);
 }
 
 static Value encode_edit(Value v) {
