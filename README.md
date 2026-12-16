@@ -138,3 +138,60 @@ trusted same-origin module with an independently verified digest. The install
 format and example are documented in Ziran's `tools/apps/README.md`.
 The optional `capabilities` object follows the same contract IDs and version
 rules as the Linux install record.
+
+## Shared links v1
+
+Import `ziran/app/links`. The portable C99 implementation in `links-core.c`
+provides validation, wire codecs, provider registration, scoped services and
+session editing. `links-installed.c` discovers installed providers and polls
+requests through the existing app host interface. `links.c` registers typed
+exports; `links.ts` reexports them without implementing protocol behavior.
+`links.types.d.ts` supplies shared contracts and generated `links.d.ts` supplies
+the public declarations. There is no application dependency.
+
+The installed contract remains `xyz.waozi.habits.links`, version 1. Its endpoint
+names remain `habits.v1.links.describe`, `habits.v1.links.read`,
+`habits.v1.links.edit`, `habits.v1.links.edit-result`, and `habits.v1.links.open`.
+These legacy names are stable ABI identifiers. JSON property ordering, omitted
+optional fields, old numeric-source open requests and reply bytes are preserved.
+
+`createLinkRegistry(current, committed)` returns `register` and `store`.
+Registration returns an unregister callback or undefined for invalid/duplicate
+identity or nonzero source. Multiple source-zero providers are distinguished by
+app ID. Composite revisions are opaque provider-registration/data snapshots.
+Named edits check only their provider snapshot; unnamed edits check the whole
+snapshot and ambiguous row ownership conflicts. A replaced registration cannot
+reuse an old revision. Successful edits notify `committed`; polls check `current`.
+
+`createLinkService(id, current)` returns a string service for the active provider
+and `{owner,node}` scope. Every data operation requires both scope fields to
+match. Its bounded 32-receipt ring preserves exact request replay, rejects
+changed content for an existing edit ID, polls pending receipts, blocks new work
+behind the most recent pending edit and evicts old settled receipts. Provider
+identity changes reset receipts. Immediate unavailable edits are not cached.
+Each provider remains responsible for its own durable write and revision check.
+
+`installedLinks(registry, scope, sourceForApp?)` discovers the exact contract.
+The optional identity policy callback belongs to the consumer; the default
+accepts source zero. `frame`, `refresh`, and `release` manage registration and
+polling. `linkStore(call)` adapts a synchronous endpoint transport. Missing
+providers and unavailable operations remain unavailable.
+
+Generic `canEditSession`, `sessionChange` and `roundSeconds` use explicit target
+views and editable flags. Unknown views fail closed; applications can normalize
+old stored masks before calling them. Round text remains 1–999 ASCII digits.
+
+Reuse decision: the original BSD-3-Clause Habits v1 contracts/providers/wire/service
+at c95e50de9b3d755ec779ec4423a2632fecf87b54 were inspected alongside the SDK
+app client, JSON object operations and RPC reply implementation. The project
+specific wire/state semantics are ported rather than replaced by another IPC
+protocol. Existing public `ziran/rpc/reply` owns status/revision reply decoding;
+ZX JSON and shared value operations own parsing, serialization and shallow copies.
+No platform library or new host I/O is needed. Original attribution and terms
+are retained in `links.LICENSE`. The SDK differential fixture records the exact
+original source hashes and import-only adaptations.
+
+For source development and declaration generation, restore the exact verification
+peer with `../../ziran install` here, then run `npm run bindings -- modules/app`
+from the SDK. This module's verification manifest/lock pins that peer separately
+from the package's consumer-selected RPC dependency.

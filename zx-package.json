@@ -2,7 +2,7 @@
   "format": 1,
   "name": "ziran/app",
   "license": "BSD-3-Clause",
-  "description": "One shared installation of each app for every program that runs it.",
+  "description": "Installed applications and neutral provider-owned inter-app links.",
   "entries": {
     "installed": {
       "source": "installed.ts",
@@ -10,6 +10,10 @@
     },
     "protocol": {
       "source": "protocol.ts",
+      "kind": "library"
+    },
+    "links": {
+      "source": "links.c",
       "kind": "library"
     }
   },
@@ -19,6 +23,10 @@
   "assets": [
     "LICENSE",
     "audit/README.md",
-    "audit/report.json"
-  ]
+    "audit/report.json",
+    "links.LICENSE"
+  ],
+  "dependencies": {
+    "ziran/rpc": "latest"
+  }
 }
