@@ -19,23 +19,3 @@ export {
   canEditSession,
   sessionChange
 } from "./links.c";
-export type {
-  InstalledLinks,
-  Status,
-  LinkView,
-  LinkTarget,
-  LinkDetails,
-  LinkDay,
-  Links,
-  LinkEdit,
-  LinkOpen,
-  SyncState,
-  LinkRead,
-  LinkResult,
-  LinkReceipt,
-  LinkOpenOperation,
-  LinkStore,
-  LinkProvider,
-  LinkServiceSession,
-  LinkRegistry
-} from "./links.c";

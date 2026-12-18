@@ -658,40 +658,23 @@ static Value session_change(Value links, Value row, Value round, Value action,
 }
 
 static void zx_module_init(void) {
-  zxv_types("./links.types.d.ts");
-  zxv_export("validLinkName", zxv_callback(valid_name), "(value: string) => boolean");
-  zxv_export("validLinks", zxv_callback(valid_links),
-             "(value: unknown) => value is Links");
-  zxv_export("replyStatus", zxv_callback(reply_status), "(value: unknown) => Status");
-  zxv_export("decodeLinkRead", zxv_callback(decode_read),
-             "(text: string | undefined) => LinkRead");
-  zxv_export("decodeLinkReceipt", zxv_callback(decode_receipt),
-             "(text: string | undefined) => LinkReceipt");
-  zxv_export("encodeLinkEdit", zxv_callback(encode_edit),
-             "(value: LinkEdit) => string | undefined");
-  zxv_export("encodeLinkOpen", zxv_callback(encode_open),
-             "(value: LinkOpen) => string | undefined");
-  zxv_export("createLinkRegistry", zxv_callback(create_registry),
-             "(current: () => boolean, committed: () => void) => LinkRegistry");
-  zxv_export("createLinkService", zxv_callback(create_service),
-             "(id: string, current: () => LinkServiceSession | undefined) => (request: "
-             "string) => string");
-  zxv_export("linkCapability", zx("xyz.waozi.habits.links"), "string");
-  zxv_export("linkVersion", zx(1), "number");
+  zxv_export("validLinkName", zxv_callback(valid_name));
+  zxv_export("validLinks", zxv_callback(valid_links));
+  zxv_export("replyStatus", zxv_callback(reply_status));
+  zxv_export("decodeLinkRead", zxv_callback(decode_read));
+  zxv_export("decodeLinkReceipt", zxv_callback(decode_receipt));
+  zxv_export("encodeLinkEdit", zxv_callback(encode_edit));
+  zxv_export("encodeLinkOpen", zxv_callback(encode_open));
+  zxv_export("createLinkRegistry", zxv_callback(create_registry));
+  zxv_export("createLinkService", zxv_callback(create_service));
+  zxv_export("linkCapability", zx("xyz.waozi.habits.links"));
+  zxv_export("linkVersion", zx(1));
   zxv_export("installedLinksContract",
-             zx_props("name", "xyz.waozi.habits.links", "version", 1),
-             "{ name: string; version: number }");
+             zx_props("name", "xyz.waozi.habits.links", "version", 1));
   Value es = endpoints();
-  zxv_export("linkEndpoints", es,
-             "{ describeLinks: string; links: string; editLink: string; "
-             "editLinkResult: string; openLink: string }");
-  zxv_export("installedLinksEndpoints", es,
-             "{ describeLinks: string; links: string; editLink: string; "
-             "editLinkResult: string; openLink: string }");
-  zxv_export("roundSeconds", zxv_callback(round_seconds), "(text: string) => number");
-  zxv_export("canEditSession", zxv_callback(can_edit),
-             "(links: Links, row: LinkDay, round: boolean) => boolean");
-  zxv_export("sessionChange", zxv_callback(session_change),
-             "(links: Links, row: LinkDay, round: number, action: string, text: "
-             "string, id: string) => LinkEdit | undefined");
+  zxv_export("linkEndpoints", es);
+  zxv_export("installedLinksEndpoints", es);
+  zxv_export("roundSeconds", zxv_callback(round_seconds));
+  zxv_export("canEditSession", zxv_callback(can_edit));
+  zxv_export("sessionChange", zxv_callback(session_change));
 }

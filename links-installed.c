@@ -300,11 +300,7 @@ static Value link_store(Value call) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./links.types.d.ts");
-  zxv_export("installedLinks", zxv_callback(installed_links),
-             "(registry: LinkRegistry, scope: { owner: string; node: string }, "
-             "sourceForApp?: (id: string) => number) => InstalledLinks");
+  zxv_export("installedLinks", zxv_callback(installed_links));
   zxv_export(
-      "linkStore", zxv_callback(link_store),
-      "(call: (endpoint: string, request: string) => string | undefined) => LinkStore");
+      "linkStore", zxv_callback(link_store));
 }
