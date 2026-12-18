@@ -9,8 +9,20 @@ export declare function canEditSession(...args: any[]): any;
 
 export declare function roundSeconds(...args: any[]): any;
 
-export const installedLinksEndpoints: any;
-export const linkEndpoints: any;
+export const installedLinksEndpoints: {
+  describeLinks: string;
+  links: string;
+  editLink: string;
+  editLinkResult: string;
+  openLink: string;
+};
+export const linkEndpoints: {
+  describeLinks: string;
+  links: string;
+  editLink: string;
+  editLinkResult: string;
+  openLink: string;
+};
 export const installedLinksContract: { name: string; version: number };
 export const linkVersion: number;
 export const linkCapability: string;
