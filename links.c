@@ -1,178 +1,311 @@
 #include <zx.h>
 
-static void zx_module_init(void) {
-/* The public types of the inter-app links protocol, as the previous
- * view and links.types.d.ts declared them. Captured into the
- * descriptor table beside the exports; the written declarations
- * restore every named type the regeneration dropped (LinkProvider,
- * LinkEdit and LinkView included). */
-zxv_type_source(
-  "export type Status =\n"
-  "  \"failed\" | \"ok\" | \"missing\" | \"unavailable\" | \"conflict\" | \"invalid\";\n"
-  "export type LinkView = \"open\" | \"rounds\" | \"duration\" | \"repetitions\";\n"
-  "export interface LinkTarget {\n"
-  "  [field: string]: unknown;\n"
-  "  source: number;\n"
-  "  app?: string;\n"
-  "  id: string;\n"
-  "  activity: number;\n"
-  "  mask: number;\n"
-  "  name: string;\n"
-  "  name_key: string;\n"
-  "  icon: number;\n"
-  "  view?: LinkView;\n"
-  "  exclusive?: boolean;\n"
-  "  editable?: boolean;\n"
-  "  openable?: boolean;\n"
-  "}\n"
-  "export interface LinkDetails {\n"
-  "  [field: string]: unknown;\n"
-  "  version: number;\n"
-  "  duration_seconds: number;\n"
-  "  repetitions: number;\n"
-  "  start_seconds: number;\n"
-  "  end_seconds: number;\n"
-  "  cycles: number;\n"
-  "  item: string;\n"
-  "  title: string;\n"
-  "}\n"
-  "export interface LinkDay {\n"
-  "  [field: string]: unknown;\n"
-  "  source: number;\n"
-  "  app?: string;\n"
-  "  id: string;\n"
-  "  activity: number;\n"
-  "  local_date: number;\n"
-  "  started_at: number;\n"
-  "  updated_at: number;\n"
-  "  mood: number;\n"
-  "  rounds: number[];\n"
-  "  details: LinkDetails;\n"
-  "}\n"
-  "export interface Links {\n"
-  "  [field: string]: unknown;\n"
-  "  revision: string;\n"
-  "  targets: LinkTarget[];\n"
-  "  days: LinkDay[];\n"
-  "}\n"
-  "export interface LinkEdit {\n"
-  "  [field: string]: unknown;\n"
-  "  base: string;\n"
-  "  id: string;\n"
-  "  session_id: string;\n"
-  "  source?: number;\n"
-  "  app?: string;\n"
-  "  rounds: number[];\n"
-  "  deleted: boolean;\n"
-  "}\n"
-  "export interface LinkOpen {\n"
-  "  [field: string]: unknown;\n"
-  "  source: number;\n"
-  "  app?: string;\n"
-  "  id: string;\n"
-  "  local_date: number;\n"
-  "}\n"
-  "export interface SyncState {\n"
-  "  [field: string]: unknown;\n"
-  "  pending: boolean;\n"
-  "  revision: string;\n"
-  "}\n"
-  "export interface LinkRead {\n"
-  "  status: Status;\n"
-  "  data?: Links;\n"
-  "}\n"
-  "export interface LinkResult {\n"
-  "  status: Status;\n"
-  "  revision: string;\n"
-  "}\n"
-  "export interface LinkReceipt extends LinkResult {\n"
-  "  poll?: () => LinkResult | undefined;\n"
-  "}\n"
-  "export interface LinkOpenOperation {\n"
-  "  poll: () => Status | undefined;\n"
-  "}\n"
-  "export interface LinkStore {\n"
-  "  read?: () => LinkRead;\n"
-  "  edit?: (change: LinkEdit) => LinkReceipt;\n"
-  "  open?: (link: LinkOpen) => Status | LinkOpenOperation;\n"
-  "}\n"
-  "export interface LinkProvider {\n"
-  "  id: string;\n"
-  "  source: number;\n"
-  "  read: () => LinkRead;\n"
-  "  edit?: (change: LinkEdit) => LinkReceipt;\n"
-  "  open?: (link: LinkOpen) => Status;\n"
-  "  openRemote?: (link: LinkOpen) => LinkOpenOperation;\n"
-  "}\n"
-  "export interface LinkServiceSession {\n"
-  "  scope: { owner: string; node: string };\n"
-  "  provider: LinkProvider;\n"
-  "}\n"
-  "export interface LinkRegistry {\n"
-  "  register: (provider: LinkProvider) => (() => void) | undefined;\n"
-  "  store: LinkStore;\n"
-  "}\n"
-  "export interface InstalledLinks {\n"
-  "  store: LinkStore;\n"
-  "  frame: () => boolean;\n"
-  "  refresh: () => boolean;\n"
-  "  release: () => void;\n"
-  "}\n"
-  "export declare const validLinkName: (value: string) => boolean;\n"
-  "export declare const validLinks: (value: unknown) => boolean;\n"
-  "export declare const replyStatus: (value: unknown) => Status;\n"
-  "export declare const decodeLinkRead: (text: string | undefined) => LinkRead;\n"
-  "export declare const decodeLinkReceipt: (text: string | undefined) => LinkReceipt;\n"
-  "export declare const encodeLinkEdit: (value: LinkEdit) => string | undefined;\n"
-  "export declare const encodeLinkOpen: (value: LinkOpen) => string | undefined;\n"
-  "export declare const createLinkRegistry: (\n"
-  "  current: () => boolean,\n"
-  "  committed: () => void\n"
-  ") => LinkRegistry;\n"
-  "export declare const createLinkService: (\n"
-  "  id: string,\n"
-  "  current: () => LinkServiceSession | undefined\n"
-  ") => (request: string) => string;\n"
-  "export declare const linkCapability: string;\n"
-  "export declare const linkVersion: number;\n"
-  "export declare const installedLinksContract: { name: string; version: number };\n"
-  "export declare const linkEndpoints: {\n"
-  "  describeLinks: string;\n"
-  "  links: string;\n"
-  "  editLink: string;\n"
-  "  editLinkResult: string;\n"
-  "  openLink: string;\n"
-  "};\n"
-  "export declare const installedLinksEndpoints: {\n"
-  "  describeLinks: string;\n"
-  "  links: string;\n"
-  "  editLink: string;\n"
-  "  editLinkResult: string;\n"
-  "  openLink: string;\n"
-  "};\n"
-  "export declare const roundSeconds: (text: string) => number;\n"
-  "export declare const canEditSession: (\n"
-  "  links: Links,\n"
-  "  row: LinkDay,\n"
-  "  round: boolean\n"
-  ") => boolean;\n"
-  "export declare const sessionChange: (\n"
-  "  links: Links,\n"
-  "  row: LinkDay,\n"
-  "  round: number,\n"
-  "  action: string,\n"
-  "  text: string,\n"
-  "  id: string\n"
-  ") => LinkEdit | undefined;\n"
-  "export declare const installedLinks: (\n"
-  "  registry: LinkRegistry,\n"
-  "  scope: { owner: string; node: string },\n"
-  "  sourceForApp?: (id: string) => number\n"
-  ") => InstalledLinks;\n"
-  "export declare const linkStore: (\n"
-  "  call: (endpoint: string, request: string) => string | undefined\n"
-  ") => LinkStore;\n"
+typedef enum {
+  Status_failed,
+  Status_ok,
+  Status_missing,
+  Status_unavailable,
+  Status_conflict,
+  Status_invalid,
+} Status;
+
+typedef enum {
+  LinkView_open,
+  LinkView_rounds,
+  LinkView_duration,
+  LinkView_repetitions,
+} LinkView;
+
+typedef struct LinkTarget {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  double source;
+  ZX_OPTIONAL const char * app;
+  const char * id;
+  double activity;
+  double mask;
+  const char * name;
+  const char * name_key;
+  double icon;
+  ZX_OPTIONAL LinkView view;
+  ZX_OPTIONAL _Bool exclusive;
+  ZX_OPTIONAL _Bool editable;
+  ZX_OPTIONAL _Bool openable;
+} LinkTarget;
+
+typedef struct LinkDetails {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  double version;
+  double duration_seconds;
+  double repetitions;
+  double start_seconds;
+  double end_seconds;
+  double cycles;
+  const char * item;
+  const char * title;
+} LinkDetails;
+
+typedef struct LinkDay {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  double source;
+  ZX_OPTIONAL const char * app;
+  const char * id;
+  double activity;
+  double local_date;
+  double started_at;
+  double updated_at;
+  double mood;
+  ZX_ARRAY double rounds;
+  LinkDetails details;
+} LinkDay;
+
+typedef struct Links {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  const char * revision;
+  ZX_ARRAY LinkTarget targets;
+  ZX_ARRAY LinkDay days;
+} Links;
+
+typedef struct LinkEdit {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  const char * base;
+  const char * id;
+  const char * session_id;
+  ZX_OPTIONAL double source;
+  ZX_OPTIONAL const char * app;
+  ZX_ARRAY double rounds;
+  _Bool deleted;
+} LinkEdit;
+
+typedef struct LinkOpen {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  double source;
+  ZX_OPTIONAL const char * app;
+  const char * id;
+  double local_date;
+} LinkOpen;
+
+typedef struct SyncState {
+  ZX_STRING_INDEX ZX_UNKNOWN zx_value field;
+  _Bool pending;
+  const char * revision;
+} SyncState;
+
+typedef struct LinkRead {
+  Status status;
+  ZX_OPTIONAL Links data;
+} LinkRead;
+
+typedef struct LinkResult {
+  Status status;
+  const char * revision;
+} LinkResult;
+
+/* flattened from: LinkResult */
+typedef struct LinkReceipt {
+  Status status;
+  const char * revision;
+  ZX_OPTIONAL union {
+  LinkResult u0;
+  ZX_UNDEFINED zx_value u1;
+  } (*poll)(
 );
+} LinkReceipt;
+
+typedef struct LinkOpenOperation {
+  union {
+  Status u0;
+  ZX_UNDEFINED zx_value u1;
+  } (*poll)(
+);
+} LinkOpenOperation;
+
+typedef struct LinkStore {
+  ZX_OPTIONAL LinkRead (*read)(
+);
+  ZX_OPTIONAL LinkReceipt (*edit)(
+    LinkEdit change
+);
+  ZX_OPTIONAL union {
+  Status u0;
+  LinkOpenOperation u1;
+  } (*open)(
+    LinkOpen link
+);
+} LinkStore;
+
+typedef struct LinkProvider {
+  const char * id;
+  double source;
+  LinkRead (*read)(
+);
+  ZX_OPTIONAL LinkReceipt (*edit)(
+    LinkEdit change
+);
+  ZX_OPTIONAL Status (*open)(
+    LinkOpen link
+);
+  ZX_OPTIONAL LinkOpenOperation (*openRemote)(
+    LinkOpen link
+);
+} LinkProvider;
+
+typedef struct LinkServiceSession {
+  struct {
+    const char * owner;
+    const char * node;
+    } scope;
+  LinkProvider provider;
+} LinkServiceSession;
+
+typedef struct LinkRegistry {
+  ZX_NAME("register") union {
+  void (*u0)(
+);
+  ZX_UNDEFINED zx_value u1;
+  } (*_register)(
+    LinkProvider provider
+);
+  LinkStore store;
+} LinkRegistry;
+
+typedef struct InstalledLinks {
+  LinkStore store;
+  _Bool (*frame)(
+);
+  _Bool (*refresh)(
+);
+  void (*release)(
+);
+} InstalledLinks;
+
+_Bool validLinkName(
+    const char * value
+);
+
+_Bool validLinks(
+    ZX_UNKNOWN zx_value value
+);
+
+Status replyStatus(
+    ZX_UNKNOWN zx_value value
+);
+
+LinkRead decodeLinkRead(
+    union {
+    const char * u0;
+    ZX_UNDEFINED zx_value u1;
+    } text
+);
+
+LinkReceipt decodeLinkReceipt(
+    union {
+    const char * u0;
+    ZX_UNDEFINED zx_value u1;
+    } text
+);
+
+union {
+  const char * u0;
+  ZX_UNDEFINED zx_value u1;
+  } encodeLinkEdit(
+    LinkEdit value
+);
+
+union {
+  const char * u0;
+  ZX_UNDEFINED zx_value u1;
+  } encodeLinkOpen(
+    LinkOpen value
+);
+
+LinkRegistry createLinkRegistry(
+    _Bool (*current)(
+),
+    void (*committed)(
+)
+);
+
+const char * (*createLinkService(
+    const char * id,
+    union {
+  LinkServiceSession u0;
+  ZX_UNDEFINED zx_value u1;
+  } (*current)(
+)
+))(
+    const char * request
+);
+
+ZX_STRING extern const zx_value linkCapability;
+
+ZX_NUMBER extern const zx_value linkVersion;
+
+extern const struct {
+  const char * name;
+  double version;
+} installedLinksContract;
+
+extern const struct {
+  const char * describeLinks;
+  const char * links;
+  const char * editLink;
+  const char * editLinkResult;
+  const char * openLink;
+} linkEndpoints;
+
+extern const struct {
+  const char * describeLinks;
+  const char * links;
+  const char * editLink;
+  const char * editLinkResult;
+  const char * openLink;
+} installedLinksEndpoints;
+
+double roundSeconds(
+    const char * text
+);
+
+_Bool canEditSession(
+    Links links,
+    LinkDay row,
+    _Bool round
+);
+
+union {
+  LinkEdit u0;
+  ZX_UNDEFINED zx_value u1;
+  } sessionChange(
+    Links links,
+    LinkDay row,
+    double round,
+    const char * action,
+    const char * text,
+    const char * id
+);
+
+InstalledLinks installedLinks(
+    LinkRegistry registry,
+    struct {
+  const char * owner;
+  const char * node;
+  } scope,
+    ZX_OPTIONAL double (*sourceForApp)(
+    const char * id
+)
+);
+
+LinkStore linkStore(
+    union {
+  const char * u0;
+  ZX_UNDEFINED zx_value u1;
+  } (*call)(
+    const char * endpoint,
+    const char * request
+)
+);
+
+static void zx_module_init(void) {
+  zxv_declared_public();
 
   zxv_export("validLinkName", zx_import("./links-core.c", "validLinkName"));
   zxv_export("validLinks", zx_import("./links-core.c", "validLinks"));
