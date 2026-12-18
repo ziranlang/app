@@ -208,13 +208,6 @@ static Value encode_open(Value v) {
                                      get(v, "local_date"), "app", app));
 }
 
-static Value endpoints(void) {
-  return zx_props("describeLinks", "habits.v1.links.describe", "links",
-                  "habits.v1.links.read", "editLink", "habits.v1.links.edit",
-                  "editLinkResult", "habits.v1.links.edit-result", "openLink",
-                  "habits.v1.links.open");
-}
-
 static Value edit_request(Value v) {
   Value rounds = get(v, "rounds");
   if (!object(v) || !zxv_is_string(get(v, "base")) || !zx_truth(get(v, "base")) ||
@@ -671,9 +664,16 @@ static void zx_module_init(void) {
   zxv_export("linkVersion", zx(1));
   zxv_export("installedLinksContract",
              zx_props("name", "xyz.waozi.habits.links", "version", 1));
-  Value es = endpoints();
-  zxv_export("linkEndpoints", es);
-  zxv_export("installedLinksEndpoints", es);
+  zxv_export("linkEndpoints",
+             zx_props("describeLinks", "habits.v1.links.describe", "links",
+                      "habits.v1.links.read", "editLink", "habits.v1.links.edit",
+                      "editLinkResult", "habits.v1.links.edit-result", "openLink",
+                      "habits.v1.links.open"));
+  zxv_export("installedLinksEndpoints",
+             zx_props("describeLinks", "habits.v1.links.describe", "links",
+                      "habits.v1.links.read", "editLink", "habits.v1.links.edit",
+                      "editLinkResult", "habits.v1.links.edit-result", "openLink",
+                      "habits.v1.links.open"));
   zxv_export("roundSeconds", zxv_callback(round_seconds));
   zxv_export("canEditSession", zxv_callback(can_edit));
   zxv_export("sessionChange", zxv_callback(session_change));
