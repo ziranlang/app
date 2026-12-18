@@ -112,7 +112,7 @@ static Value open_poll(Value invocation, Value args) {
   if (eq(get(result, "state"), "pending")) {
     return zx_undefined();
   }
-  return get(zx_call(zx_import("../rpc/reply.ts", "reply"), get(result, "reply")),
+  return get(zx_call(zx_import("ziran/rpc/reply.ts", "reply"), get(result, "reply")),
              "status");
 }
 
@@ -289,7 +289,7 @@ static Value endpoint_open(Value call, Value args) {
   if (missing(request)) {
     return zx("invalid");
   }
-  return get(zx_call(zx_import("../rpc/reply.ts", "reply"),
+  return get(zx_call(zx_import("ziran/rpc/reply.ts", "reply"),
                      zx_call(call, endpoint("openLink"), request)),
              "status");
 }
