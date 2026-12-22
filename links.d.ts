@@ -156,23 +156,23 @@ export declare function canEditSession(
 
 export declare function roundSeconds(arg0: string): number;
 
-export const installedLinksEndpoints: {
+export declare const installedLinksEndpoints: {
   describeLinks: string;
   links: string;
   editLink: string;
   editLinkResult: string;
   openLink: string;
 };
-export const linkEndpoints: {
+export declare const linkEndpoints: {
   describeLinks: string;
   links: string;
   editLink: string;
   editLinkResult: string;
   openLink: string;
 };
-export const installedLinksContract: { name: string; version: number };
-export const linkVersion: number;
-export const linkCapability: string;
+export declare const installedLinksContract: { name: string; version: number };
+export declare const linkVersion: number;
+export declare const linkCapability: string;
 
 export declare function createLinkService(
   arg0: string,

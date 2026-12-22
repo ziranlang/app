@@ -1,5 +1,64 @@
 # Installed applications
 
+## Node lifecycle
+
+`ziran/app/node` adds a C99 client for the installed contract
+`org.ziranlang.app.node`, version 1. Use
+`createNodeClient(service("apps"), discoveredProvider, {owner, node})`, where
+`discoveredProvider` is the `{id, api}` from `listInstalledApps`. The transport
+argument selects that existing installed-app service explicitly; it never
+selects another registry, backend or runtime. Files, document attachments and
+media collections can share this contract. IDs and revisions are opaque strings;
+the module contains no item schema or asset types. Compression remains with its
+own module.
+
+`revision()`, `trash(id, expectedRevision)` and
+`restore(id, expectedRevision)` return `{status:"ok", revision}` or
+`{status:"error", error:{code, message}}`. Error codes are `unavailable`,
+`conflict` and `invalid`, preserving the provider's message. Undefined transport
+answers are unavailable. Malformed, oversized and structurally invalid answers
+are invalid. No failed operation returns an empty success.
+
+`list({trashed, cursor?, limit?})` returns `{status:"ok", ids, revision,
+nextCursor?}` or the same error shape. The default limit is 128; `nodePageLimit`
+is 256. Noninteger limits and values outside 1–256 fail before sending. The last
+page omits `nextCursor`; an empty cursor is invalid. Each client tracks one
+continuation chain, including its trash selection and revision. A continuation
+sends that revision to the provider. A revision change between pages returns
+`conflict`, including when a provider sends a mismatched successful revision;
+the caller starts a new listing without a cursor. IDs, revisions, cursors and
+scope fields are limited to 512 characters, and each answer to 262144 characters.
+
+`pick().poll()` returns exactly one of `{state:"pending"}`,
+`{state:"done", ids, revision}`, `{state:"cancelled"}`, or
+`{state:"error", error:{code,message}}`. Pick starts one foreground installed
+invocation and polls its existing receipt. Terminal results are cached; polling
+a cancelled request neither opens another chooser nor returns an empty success.
+
+Provider requests use the existing installed-app envelope and a string body
+`{endpoint:"node.v1.<operation>", scope:{owner,node}, request:<JSON string>}`.
+Operations are `revision`, `list`, `trash`, `restore` and `pick`. Successful
+provider replies use the existing RPC `{status:"ok",data:...}` format. Error
+replies use `{status:<code>,error:<nonempty message>}`. Pick's data is either
+`{state:"done",ids,revision}` or `{state:"cancelled"}`. Providers enforce
+authorization, atomic revision checks, unknown IDs (`invalid`), and durable
+idempotency only for the same operation, ID and expected revision. Trash and
+restore never delete permanently; this API has no permanent delete operation.
+
+Reuse decision: inspected this module's BSD-3-Clause `client.c`, `installed.ts`,
+`protocol.ts` and links adapters, plus `ziran/rpc/reply.c` at the dependency
+revision below. `node-core.c` calls the existing installed contract sender and
+invocation receipt implementation; RPC owns status and revision decoding. A
+bounded guard distinguishes invalid replies before the legacy receipt decoder
+can reduce them to unavailable. There is no new transport or host provider.
+The portable scenario in `tests/node.ts` covers revision conflicts, paging,
+trash/restore, cancellation, malformed and undefined replies and unknown IDs.
+From the SDK root, run `python3 modules/app/tests/run-node.py --output PATH`
+with an output directory outside the SDK to execute that scenario as ZX,
+native code and the web target. The receipt binds those runs to the compiler
+and source hashes. Source-only review is not runtime verification. Six frontend
+examples are in `examples/node`.
+
 One shared installation per stable application ID serves every running
 application. The artifact is not bundled into consumers; the native runtime
 resolves the current installation at each service call.
