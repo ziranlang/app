@@ -1,69 +1,4 @@
 // Generated from the ZX01 image descriptor table.
-export type NodeErrorCode = "unavailable" | "conflict" | "invalid";
-export type NodeOk = "ok";
-export type NodePending = "pending";
-export type NodeDone = "done";
-export type NodeCancelled = "cancelled";
-export type NodeFailed = "error";
-
-export interface NodeError {
-  code: NodeErrorCode;
-  message: string;
-}
-
-export interface NodeFailure {
-  status: NodeFailed;
-  error: NodeError;
-}
-
-export interface NodeRevision {
-  status: NodeOk;
-  revision: string;
-}
-
-export type NodeRevisionResult = NodeRevision | NodeFailure;
-
-export interface NodePage {
-  status: NodeOk;
-  ids: string[];
-  revision: string;
-  nextCursor?: string;
-}
-
-export type NodePageResult = NodePage | NodeFailure;
-
-export interface NodeListOptions {
-  trashed: boolean;
-  cursor?: string;
-  limit?: number;
-}
-
-export interface NodePickPending {
-  state: NodePending;
-}
-
-export interface NodePickDone {
-  state: NodeDone;
-  ids: string[];
-  revision: string;
-}
-
-export interface NodePickCancelled {
-  state: NodeCancelled;
-}
-
-export interface NodePickError {
-  state: NodeFailed;
-  error: NodeError;
-}
-
-export type NodePickResult =
-  NodePickPending | NodePickDone | NodePickCancelled | NodePickError;
-
-export interface NodePick {
-  poll: () => NodePickResult;
-}
-
 export interface NodeClient {
   revision: () => NodeRevisionResult;
   list: (arg0: NodeListOptions) => NodePageResult;
@@ -72,14 +7,82 @@ export interface NodeClient {
   pick: () => NodePick;
 }
 
-export interface NodeInstalledApi {
-  id: string;
-  api: number;
+export interface NodePick {
+  poll: () => NodePickResult;
+}
+
+export type NodePickResult =
+  NodePickPending | NodePickDone | NodePickCancelled | NodePickError;
+
+export interface NodePickError {
+  state: NodeFailed;
+  error: NodeError;
+}
+
+export interface NodeError {
+  code: NodeErrorCode;
+  message: string;
+}
+
+export type NodeErrorCode = "unavailable" | "conflict" | "invalid";
+export type NodeFailed = "error";
+
+export interface NodePickCancelled {
+  state: NodeCancelled;
+}
+
+export type NodeCancelled = "cancelled";
+
+export interface NodePickDone {
+  state: NodeDone;
+  ids: string[];
+  revision: string;
+}
+
+export type NodeDone = "done";
+
+export interface NodePickPending {
+  state: NodePending;
+}
+
+export type NodePending = "pending";
+export type NodePageResult = NodePage | NodeFailure;
+
+export interface NodeFailure {
+  status: NodeFailed;
+  error: NodeError;
+}
+
+export interface NodePage {
+  status: NodeOk;
+  ids: string[];
+  revision: string;
+  nextCursor?: string;
+}
+
+export type NodeOk = "ok";
+
+export interface NodeListOptions {
+  trashed: boolean;
+  cursor?: string;
+  limit?: number;
+}
+
+export type NodeRevisionResult = NodeRevision | NodeFailure;
+
+export interface NodeRevision {
+  status: NodeOk;
+  revision: string;
 }
 
 export interface NodeScope {
   owner: string;
   node: string;
+}
+
+export interface NodeInstalledApi {
+  id: string;
+  api: number;
 }
 
 export declare const nodeContract: string;
