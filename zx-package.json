@@ -31,6 +31,6 @@
     "links.LICENSE"
   ],
   "dependencies": {
-    "ziran/rpc": "241940b310b2eeaceb832d2fe9b2fed2de6f5f09"
+    "ziran/rpc": "702accb86dd0ec11960c12aae62f45045f30798b"
   }
 }
